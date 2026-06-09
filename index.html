@@ -1,0 +1,3529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>길냥이 케어 센터 & 작은구름정원 🐾☁️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --card-color: #ffffff;
+            --text-main: #2b303a;
+            --text-muted: #8a92a6;
+            --street-color: #ff8e8e;
+            --street-light: #fff0f0;
+            --border-color: #f1f3f5;
+            --danger-color: #ff6b6b;
+        }
+        
+        * { box-shadow: none; box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: 'Noto Sans KR', sans-serif; 
+            background-color: #fafafa; 
+            color: var(--text-main); 
+            display: flex; 
+            justify-content: center; 
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--card-color);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 40px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #eee;
+            border-right: 1px solid #eee;
+        }
+
+        .top-bar-tools {
+            padding: 10px 20px;
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        .date-picker { border: none; font-family: inherit; font-weight: bold; color: var(--street-color); cursor: pointer; }
+        .save-all-btn { background: var(--street-color); color: white; border: none; padding: 6px 12px; border-radius: 12px; cursor: pointer; font-size: 11px; }
+
+        header {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+        }
+        header h1 { font-size: 17px; font-weight: 700; color: var(--street-color); letter-spacing: -0.5px; }
+        .backup-zone { display: flex; gap: 6px; }
+        .btn-io { font-size: 11px; padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 20px; background: #fff; cursor: pointer; color: #666; font-family: inherit; transition: 0.2s; }
+        .btn-io:hover { background: #f8f9fa; border-color: #ccc; }
+
+        .header-memo-area { padding: 10px 20px 20px 20px; background: #fff; }
+        .header-memo-area textarea { width: 100%; border: 1px solid #ffeeb4; background: #fffdf5; padding: 12px; font-size: 13px; resize: vertical; border-radius: 12px; font-family: inherit; outline-color: var(--street-color); height: 130px; min-height: 120px; line-height: 1.55; }
+
+        .section { padding: 24px 20px; border-bottom: 1px solid var(--border-color); }
+        .section-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; color: #333; }
+
+        .box-panel { background: #fff; border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+        .box-panel:last-child { margin-bottom: 0; }
+        
+        .flex-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .flex-row label { font-size: 13px; font-weight: 500; }
+
+        .checkbox-custom { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #e9ecef; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .checkbox-custom.checked { background: var(--street-color); border-color: var(--street-color); color: white; }
+        .checkbox-custom::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; display: none; }
+        .checkbox-custom.checked::after { display: block; }
+
+        .input-group { margin-bottom: 14px; }
+        .input-group label { font-size: 12px; font-weight: 700; margin-bottom: 6px; display: block; color: #666; }
+        .form-control { width: 100%; border: 1px solid #e9ecef; background-color: #fafdff; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 13px; outline: none; transition: 0.2s; }
+        .form-control:focus { border-color: var(--street-color); background-color: #fff; }
+        textarea.form-control { height: 85px; resize: vertical; }
+
+        .history-list { max-height: 180px; overflow-y: auto; background: #fff; border-radius: 12px; border: 1px solid var(--border-color); }
+        .history-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--border-color); font-size: 12px; align-items: center; }
+        .history-item:last-child { border-bottom: none; }
+
+        .album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+        .album-item { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #f8f9fa; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .album-item img { width: 100%; height: 100%; object-fit: cover; }
+        .album-del-btn { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 50%; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .street-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 5px; }
+        .street-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; opacity: 0.4; position: relative; transition: 0.2s; }
+        .street-item.active { opacity: 1; transform: scale(1.05); }
+        .street-circle { width: 64px; height: 64px; border-radius: 22px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 24px; background: #fafafa; overflow: hidden; transition: 0.2s; }
+        .street-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .street-item.active .street-circle { border-color: var(--street-color); background: #fff; box-shadow: 0 8px 16px rgba(255, 142, 142, 0.2); }
+        
+        .street-attendance { position: absolute; top: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: #dee2e6; color: white; font-size: 9px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+        .street-item.attended .street-attendance { background: var(--street-color); }
+
+        .action-btn { width: 100%; padding: 14px; border: none; background: var(--street-color); color: white; font-weight: 700; border-radius: 14px; cursor: pointer; font-size: 13px; font-family: inherit; transition: 0.2s; }
+        .action-btn:hover { background: #ff7676; }
+        
+        .file-upload-lbl { display: inline-block; padding: 7px 14px; background: #f1f3f5; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; color: #555; margin-top: 6px; transition: 0.2s; }
+        .file-upload-lbl:hover { background: #e9ecef; }
+        
+        .hint-text { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+        .album-actions { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; gap: 4px; }
+        .album-edit-btn, .album-profile-btn { flex: 1; height: 22px; background: rgba(255,255,255,0.9); color: #555; border: none; border-radius: 8px; font-size: 9px; font-weight: 700; cursor: pointer; }
+        .album-profile-btn { background: rgba(255,142,142,0.92); color: #fff; }
+        .album-count-note { font-size: 10px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+        .attendance-calendar-box { margin-top: 12px; border-top: 1px dashed #f1d2d2; padding-top: 12px; }
+        .attendance-calendar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #666; }
+        .attendance-month-btn { border: 1px solid var(--border-color); background: #fff; border-radius: 10px; padding: 5px 8px; font-size: 11px; color: #777; cursor: pointer; }
+        .attendance-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .attendance-day { min-height: 35px; border: 1px solid #f0f0f0; border-radius: 9px; background: #fff; font-size: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #777; }
+        .attendance-day.week { min-height: 22px; background: #f8f9fa; font-weight: 700; color: #999; }
+        .attendance-day.checked { background: var(--street-light); border-color: var(--street-color); color: var(--street-color); font-weight: 700; }
+        .attendance-day.today { border-color: #ffb3b3; box-shadow: inset 0 0 0 1px #ffb3b3; }
+        .attendance-paw { display: block; font-size: 13px; line-height: 1; margin-top: 1px; }
+
+
+        .main-tab-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--border-color); position: sticky; top: 59px; z-index: 90; }
+        .main-tab-btn { border: 1px solid var(--border-color); background: #fff; color: #777; border-radius: 16px; padding: 10px 6px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .main-tab-btn.active { background: var(--street-color); border-color: var(--street-color); color: #fff; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+                .street-item.rainbow { opacity: 0.72; }
+        .street-item.rainbow .street-circle {
+            position: relative;
+            background: #fff;
+            border: 2px solid #d8d8d8;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        }
+        .street-item.rainbow .street-circle img {
+            filter: grayscale(1) contrast(1.08) brightness(1.02);
+            opacity: 0.9;
+        }
+        .street-item.rainbow .street-circle::after {
+            content: '🌈';
+            position: absolute;
+            right: -2px;
+            bottom: -4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: 1px solid #eee;
+        }
+        .street-item.rainbow .street-attendance { display:none; }
+        .street-item.rainbow .cat-last-seen { color:#8a7ca8; font-weight:800; }
+        .street-item.rainbow.active .street-circle { border-color:#c3b6ff; box-shadow:0 8px 16px rgba(195,182,255,0.22); }
+        .cloud-garden-page {
+            position: relative;
+            min-height: calc(100vh - 150px);
+            padding: 22px 16px 120px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 18% 24%, rgba(255,255,255,0.95) 0 9%, transparent 10%),
+                radial-gradient(circle at 82% 31%, rgba(255,255,255,0.92) 0 8%, transparent 9%),
+                radial-gradient(circle at 45% 67%, rgba(255,255,255,0.75) 0 12%, transparent 13%),
+                linear-gradient(180deg, #bfeaff 0%, #eaf8ff 58%, #f6ffe8 100%);
+        }
+        .cloud-garden-page::after {
+            content: "";
+            position: absolute;
+            left: -20px;
+            right: -20px;
+            bottom: 0;
+            height: 145px;
+            background:
+                radial-gradient(circle at 12% 84%, rgba(255,255,255,0.75) 0 2px, transparent 3px),
+                radial-gradient(circle at 24% 78%, rgba(255,255,255,0.65) 0 2px, transparent 3px),
+                radial-gradient(circle at 64% 80%, rgba(255,255,255,0.7) 0 2px, transparent 3px),
+                radial-gradient(circle at 80% 74%, rgba(255,255,255,0.62) 0 2px, transparent 3px),
+                linear-gradient(180deg, rgba(227,255,181,0.25), rgba(203,239,120,0.92));
+            filter: blur(0.2px);
+            pointer-events: none;
+        }
+        .cloud-garden-inner { position: relative; z-index: 1; }
+        .cloud-heart {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,221,234,0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 18px auto 14px;
+            color: #ff6aa8;
+            font-size: 42px;
+            box-shadow: 0 10px 28px rgba(255,155,190,0.22);
+            cursor: pointer;
+        }
+        .cloud-title { text-align:center; font-size:26px; font-weight:800; color:#456a5d; letter-spacing:-1px; margin-bottom:12px; }
+        .cloud-subtitle { margin:0 auto 16px; width:max-content; max-width:100%; padding:10px 18px; border-radius:999px; background:rgba(255,255,255,0.74); color:#607775; font-size:14px; font-weight:600; }
+        .cloud-backup-row { display:flex; justify-content:center; gap:12px; margin-bottom:22px; }
+        .cloud-pill-btn { border:0; border-radius:999px; background:rgba(255,255,255,0.82); color:#61766f; padding:11px 18px; font-family:inherit; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(100,140,160,0.10); }
+        .cloud-card-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+        .cloud-cat-card { position:relative; background:rgba(255,255,255,0.72); border:1px solid rgba(255,255,255,0.88); border-radius:26px; padding:22px 12px 14px; text-align:center; backdrop-filter: blur(8px); box-shadow:0 10px 25px rgba(110,150,170,0.10); }
+        .cloud-card-del { position:absolute; top:12px; right:12px; border:0; background:rgba(255,255,255,0.78); color:#7d8c8b; width:26px; height:26px; border-radius:50%; font-size:18px; line-height:1; }
+        .cloud-avatar { width:92px; height:92px; border-radius:50%; margin:0 auto 12px; background:#fff; border:5px solid rgba(255,255,255,0.95); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:34px; color:#b9c8c7; }
+        .cloud-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+        .cloud-name { font-size:20px; font-weight:900; color:#456a5d; margin-bottom:8px; letter-spacing:-0.5px; }
+        .cloud-info { font-size:13px; color:#667b79; line-height:1.85; }
+        .cloud-dplus { font-size:16px; color:#456a5d; font-weight:900; margin:6px 0 10px; }
+        .cloud-main-action { display:inline-block; border:0; border-radius:999px; background:#ffe2ef; color:#b74d75; font-weight:900; padding:9px 16px; margin-bottom:10px; font-family:inherit; font-size:13px; }
+        .cloud-card-actions { display:flex; justify-content:center; gap:7px; flex-wrap:wrap; }
+        .cloud-mini-btn { border:0; border-radius:999px; background:#ffe2ef; color:#b74d75; padding:8px 11px; font-family:inherit; font-size:12px; font-weight:900; cursor:pointer; }
+        .cloud-empty { background:rgba(255,255,255,0.72); border:1px dashed rgba(255,255,255,0.95); border-radius:24px; padding:28px 16px; text-align:center; color:#66807a; font-size:13px; line-height:1.7; grid-column:1 / -1; }
+        .cloud-modal { display:none; position:fixed; inset:0; z-index:500; background:rgba(40,60,70,0.24); padding:18px; align-items:center; justify-content:center; }
+        .cloud-modal.active { display:flex; }
+        .cloud-modal-card { width:100%; max-width:420px; max-height:90vh; overflow:auto; background:rgba(255,255,255,0.96); border-radius:24px; padding:18px; box-shadow:0 20px 60px rgba(80,110,130,0.22); }
+        .cloud-modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; color:#456a5d; font-weight:900; }
+        .cloud-close { border:0; background:#f4f4f4; width:30px; height:30px; border-radius:50%; font-size:18px; color:#777; }
+        .cloud-preview { width:86px; height:86px; border-radius:50%; background:#f7fbff; border:4px solid #fff; margin:4px auto 10px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#b9c8c7; font-size:30px; }
+        .cloud-preview img { width:100%; height:100%; object-fit:cover; }
+        @media (max-width: 370px) {
+            .cloud-card-grid { grid-template-columns: 1fr; }
+            .cloud-title { font-size:22px; }
+        }
+
+
+        /* iPhone / Android 공통 터치 안정화 */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        button, input, textarea, select { font: inherit; }
+        button { touch-action: manipulation; }
+        input, textarea, select { font-size: 16px; } /* iOS 자동 확대 방지 */
+        .app-container { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+        .cloud-form-row { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+        .cloud-select, .cloud-input, .cloud-textarea {
+            width:100%; border:0; background:#eefaf3; border-radius:18px; padding:14px;
+            color:#456a5d; outline:none; min-height:48px;
+        }
+        .cloud-textarea { min-height:110px; resize:vertical; }
+        .cloud-modal-card.cloud-large { max-width:430px; padding:22px; border-radius:32px; }
+        .cloud-modal-title-big { text-align:center; font-size:24px; font-weight:900; color:#456a5d; margin-bottom:18px; }
+        .cloud-button-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+        .cloud-gray-btn { border:0; border-radius:18px; background:#e8e8e8; color:#777; padding:13px; font-weight:800; }
+        .cloud-pink-btn { border:0; border-radius:18px; background:#f09ac4; color:#fff; padding:13px; font-weight:900; }
+        .cloud-diary-list { margin-top:18px; display:flex; flex-direction:column; gap:12px; }
+        .cloud-diary-card { background:rgba(255,255,255,0.86); border-radius:22px; padding:14px; color:#456a5d; }
+        .cloud-diary-date { font-size:18px; font-weight:900; color:#bf5a83; margin-bottom:6px; }
+        .cloud-weather-chip { display:inline-block; padding:5px 10px; background:#e7f8ee; border-radius:999px; font-size:12px; font-weight:800; margin-bottom:8px; }
+        .cloud-delete-btn { border:0; background:#ffe4ef; color:#bf5a83; border-radius:999px; padding:8px 14px; font-weight:800; margin-top:10px; }
+        .cloud-album-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px; }
+        .cloud-album-item img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; display:block; }
+        .cloud-album-del { width:100%; border:0; background:#ffe4ef; color:#bf5a83; border-radius:999px; padding:7px; margin-top:7px; font-weight:800; }
+        .cloud-help-box { background:#eefaf3; border-radius:18px; padding:14px; color:#6d827b; line-height:1.55; margin-bottom:12px; }
+        @media (max-width: 390px) {
+            .cloud-card-grid { grid-template-columns: 1fr; }
+            .cloud-form-row { grid-template-columns: 1fr; }
+            .cloud-album-grid { grid-template-columns:repeat(2, 1fr); }
+        }
+
+
+        /* 사진첩 클릭 확대 팝업 */
+        .photo-viewer-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0,0,0,0.86);
+            padding: 18px;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-viewer-modal.active {
+            display: flex;
+        }
+        .photo-viewer-img {
+            max-width: 100%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .photo-viewer-close {
+            position: fixed;
+            top: calc(14px + env(safe-area-inset-top));
+            right: 14px;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.92);
+            color: #333;
+            font-size: 24px;
+            line-height: 1;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+
+        /* 전체 밥자리 출석 달력 */
+        .all-attendance-box {
+            background: #fff;
+            border: 1px solid #ffe0e0;
+            border-radius: 18px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+        .all-attendance-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .all-attendance-title {
+            font-size: 13px;
+            font-weight: 900;
+            color: #333;
+        }
+        .all-attendance-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #666;
+        }
+        .all-attendance-month-btn {
+            border: 1px solid var(--border-color);
+            background: #fff;
+            border-radius: 10px;
+            padding: 5px 8px;
+            font-size: 11px;
+            color: #777;
+            cursor: pointer;
+        }
+        .all-attendance-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .all-attendance-day {
+            min-height: 48px;
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            background: #fff;
+            font-size: 10px;
+            color: #777;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .all-attendance-day.week {
+            min-height: 24px;
+            background: #f8f9fa;
+            color: #999;
+            font-weight: 800;
+            cursor: default;
+        }
+        .all-attendance-day.blank {
+            cursor: default;
+            background: #fff;
+            border-color: transparent;
+        }
+        .all-attendance-day.today {
+            border-color: #ffb3b3;
+            box-shadow: inset 0 0 0 1px #ffb3b3;
+        }
+        .all-attendance-day.has-attendance {
+            background: var(--street-light);
+            border-color: var(--street-color);
+            color: var(--street-color);
+            font-weight: 900;
+        }
+
+        .all-attendance-day.selected {
+            outline: 2px solid var(--street-color);
+            outline-offset: 1px;
+            background: #fff7f7;
+        }
+        .all-attendance-mini-photos {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1px;
+            margin-top: 3px;
+            max-width: 100%;
+        }
+        .all-attendance-mini-photo {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #fff;
+            border: 1px solid rgba(255,255,255,0.9);
+            font-size: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .all-attendance-more {
+            font-size: 8px;
+            line-height: 13px;
+            color: #ff6b6b;
+            font-weight: 900;
+        }
+        .all-attendance-selected {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #f1d2d2;
+        }
+        .all-attendance-selected-date {
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--street-color);
+            margin-bottom: 10px;
+        }
+        .all-cat-check-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+        .all-cat-check-item {
+            border: 1px solid #f0f0f0;
+            border-radius: 14px;
+            background: #fff;
+            padding: 8px 5px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            min-height: 82px;
+        }
+        .all-cat-check-item.checked {
+            background: var(--street-light);
+            border-color: var(--street-color);
+        }
+        .all-cat-check-photo {
+            width: 42px;
+            height: 42px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 5px;
+            overflow: hidden;
+            font-size: 20px;
+        }
+        .all-cat-check-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .all-cat-check-name {
+            font-size: 10px;
+            font-weight: 800;
+            color: #555;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .all-cat-check-mark {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+        }
+        .all-cat-check-item.checked .all-cat-check-mark {
+            background: var(--street-color);
+        }
+        .all-attendance-helper {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+
+        .save-all-btn.saving { background:#adb5bd; }
+        .save-all-btn.saved { background:#52b788; }
+        .save-all-btn.warning { background:#ff922b; }
+        .save-all-btn.error { background:#ff6b6b; }
+
+
+        /* 추가 개선: 4열 체크, 즐겨찾기/주의 배지, 히스토리 접기, 사진 비교 */
+        .street-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .street-circle { width: 70px; height: 70px; border-radius: 22px; }
+        .street-item > div[style*="width:64px"] { width:74px !important; }
+        .cat-badge-row { display:flex; justify-content:center; gap:3px; margin-top:3px; min-height:16px; flex-wrap:wrap; }
+        .cat-mini-badge { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#fff2f2; color:#ff6b6b; font-size:9px; font-weight:900; line-height:1; border:1px solid #ffd6d6; }
+        .cat-last-seen { font-size:9px; color:#999; margin-top:2px; text-align:center; width:74px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .cat-last-seen.warn { color:#ff6b6b; font-weight:900; }
+        .cat-status-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .small-toggle-btn { border:1px solid var(--border-color); background:#fff; color:#777; border-radius:999px; padding:8px 12px; font-size:11px; font-weight:800; cursor:pointer; font-family:inherit; }
+        .history-toolbar { display:flex; gap:8px; align-items:center; margin:12px 0 8px; }
+        .history-toolbar input { flex:1; }
+        .history-category-chip { display:inline-block; margin-right:6px; padding:3px 8px; border-radius:999px; background:#fff0f0; color:#ff6b6b; font-size:10px; font-weight:900; }
+        .photo-compare-box { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+        .photo-compare-card { background:#fafafa; border:1px solid var(--border-color); border-radius:16px; padding:10px; }
+        .photo-compare-card img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px; display:block; margin-top:8px; cursor:pointer; }
+        .all-cat-check-grid { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+        .all-cat-check-item { min-height: 86px; padding: 8px 3px; }
+        .all-cat-check-photo { width: 48px; height: 48px; border-radius: 16px; }
+        .all-cat-check-name { font-size: 9px; }
+        .all-cat-badges { position:absolute; left:4px; bottom:4px; display:flex; gap:2px; }
+        @media (max-width: 380px) {
+            .street-grid { grid-template-columns: repeat(3, 1fr); }
+            .street-circle { width: 66px; height: 66px; }
+            .all-cat-check-grid { grid-template-columns: repeat(3, 1fr); }
+            .cat-status-row { grid-template-columns:1fr; }
+        }
+
+
+
+        /* 가족관계도 팝업 */
+        .family-modal {
+            display:none;
+            position:fixed;
+            inset:0;
+            z-index:6000;
+            background:rgba(0,0,0,0.35);
+            padding:18px;
+            align-items:center;
+            justify-content:center;
+        }
+        .family-modal.active { display:flex; }
+        .family-card {
+            width:100%;
+            max-width:430px;
+            max-height:88vh;
+            overflow:auto;
+            background:#fff;
+            border-radius:24px;
+            padding:18px;
+            box-shadow:0 18px 55px rgba(0,0,0,0.18);
+        }
+        .family-head {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:8px;
+            margin-bottom:12px;
+        }
+        .family-title { font-size:17px; font-weight:900; color:var(--street-color); }
+        .family-close {
+            border:0;
+            width:34px;
+            height:34px;
+            border-radius:50%;
+            background:#f3f4f6;
+            color:#666;
+            font-size:20px;
+            cursor:pointer;
+        }
+        .family-open-btn {
+            width:100%;
+            border:1px solid #ffe0e0;
+            background:#fff8f8;
+            color:#ff7f7f;
+            border-radius:16px;
+            padding:13px;
+            font-family:inherit;
+            font-size:13px;
+            font-weight:900;
+            cursor:pointer;
+            margin-bottom:14px;
+        }
+        .family-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .family-full { grid-column:1 / -1; }
+        .family-summary {
+            margin-top:12px;
+            border:1px dashed #ffd3d3;
+            background:#fffdf5;
+            border-radius:16px;
+            padding:12px;
+            font-size:12px;
+            line-height:1.65;
+            color:#555;
+            white-space:pre-wrap;
+        }
+        @media (max-width:390px){ .family-grid { grid-template-columns:1fr; } .family-full { grid-column:auto; } }
+
+
+        /* 백업 점검 / 무지개다리 분리 탭 */
+        .rainbow-tab-page { padding: 24px 20px; background:#fffafc; min-height: calc(100vh - 150px); }
+        .rainbow-tab-head { background:#fff; border:1px solid #eadff6; border-radius:18px; padding:16px; margin-bottom:14px; color:#7b7194; line-height:1.55; }
+        .rainbow-tab-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-top:14px; }
+        .rainbow-empty { border:1px dashed #eadff6; border-radius:18px; padding:28px 14px; text-align:center; color:#9b8cae; font-size:13px; line-height:1.6; background:#fff; }
+        .rainbow-restore-btn { margin-top:6px; border:0; border-radius:999px; background:#f1f3f5; color:#8a7ca8; padding:5px 8px; font-size:9px; font-weight:800; font-family:inherit; cursor:pointer; }
+        .backup-check-card { white-space:pre-line; line-height:1.65; font-size:13px; }
+        @media (max-width:380px){ .rainbow-tab-grid { grid-template-columns:repeat(3, 1fr); gap:10px; } }
+
+
+        /* 무지개다리 기록 버튼: 작고 덜 튀는 알약형 */
+        .rainbow-mini-btn{
+            width:auto;
+            min-width:72px;
+            height:30px;
+            padding:0 10px;
+            border:none;
+            border-radius:999px;
+            background:linear-gradient(135deg,#c3b6ff,#ffb7d5);
+            color:#fff;
+            font-size:11px;
+            font-weight:800;
+            cursor:pointer;
+            flex-shrink:0;
+            font-family:inherit;
+            line-height:30px;
+            text-align:center;
+        }
+        .rainbow-mini-btn:active{ transform:scale(0.98); }
+        .rainbow-card-mini-btn{
+            margin-top:5px;
+            border:0;
+            border-radius:999px;
+            background:#fff0f7;
+            color:#9b6aa6;
+            padding:4px 8px;
+            font-size:9px;
+            font-weight:900;
+            font-family:inherit;
+            cursor:pointer;
+            line-height:1.2;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="top-bar-tools">
+        <div>기록 날짜: <input type="date" id="global-date" class="date-picker"></div>
+        <button class="save-all-btn" id="save-status-btn" type="button" onclick="runStorageDiagnosis()">저장점검</button>
+    </div>
+    <header>
+        <h1>길냥이 케어 센터 🐾</h1>
+        <div class="backup-zone">
+            <button type="button" class="btn-io" onclick="showBackupDataCheck()"><i class="fa-solid fa-shield-halved"></i> 백업점검</button>
+            <button type="button" class="btn-io" onclick="exportStreetData()"><i class="fa-solid fa-download"></i> 백업</button>
+            <button type="button" class="btn-io" onclick="triggerImportStreet()"><i class="fa-solid fa-upload"></i> 복원</button>
+            <input type="file" id="street-import-file" accept=".zip,.json,application/zip,application/json" style="display:none;" onchange="importStreetData(event)">
+        </div>
+    </header>
+
+    <div class="main-tab-nav">
+        <button type="button" class="main-tab-btn active" id="tab-btn-care" onclick="switchMainTab('care')">🐾 길냥이 케어</button>
+        <button type="button" class="main-tab-btn" id="tab-btn-rainbow" onclick="switchMainTab('rainbow')">🌈 무지개다리</button>
+        <button type="button" class="main-tab-btn" id="tab-btn-trash" onclick="switchMainTab('trash')">🗑️ 휴지통</button>
+        <button type="button" class="main-tab-btn" id="tab-btn-garden" onclick="switchMainTab('garden')">☁️ 작은구름정원</button>
+    </div>
+
+    <div id="tab-care" class="tab-panel active">
+
+    <div class="header-memo-area">
+        <textarea id="main-memo" placeholder="💡 준비물, 잊으면 안 되는 일 등 메모를 적어보세요!" oninput="saveMainMemo()"></textarea>
+    </div>
+
+    <div class="section" style="background: #fff;">
+        <div class="section-title" style="color: var(--street-color); margin-bottom: 12px;"><i class="fa-solid fa-plus"></i> 새 친구 등록하기</div>
+        <div class="box-panel" style="padding:4px; border:none; margin-bottom:0;">
+            <div class="input-group" style="margin-bottom:12px;">
+                <label>냥이 이름</label>
+                <input type="text" id="reg-name" class="form-control" placeholder="이름을 입력해 주세요">
+            </div>
+            <div class="input-group" style="margin-bottom:16px;">
+                <label>첫 대표 사진</label>
+                <label class="file-upload-lbl" onclick="triggerCompressUpload('NEW')" style="background:var(--street-color); color:white; margin-top:0;">📁 사진 선택</label>
+                <div id="reg-photo-status" class="hint-text">선택된 사진 없음 (기본 아이콘 대체)</div>
+            </div>
+            <button type="button" class="action-btn" onclick="addNewStreetCat()">동네 명단에 추가하기</button>
+        </div>
+    </div>
+
+    <div class="section" style="background:#fff;">
+        <div class="section-title"><i class="fa-solid fa-paw"></i> 우리 동네 길냥이들 <span style="font-size:11px; font-weight:normal; color:#999;">(클릭 시 서류 오픈)</span></div>
+        <div class="street-grid" id="street-grid-target"></div>
+    </div>
+
+
+    <div class="section" id="detail-section" style="display:none; background: #fff;">
+        <div class="section-title" style="color:var(--text-main); font-size:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span>📂 <span id="cur-name" style="color:var(--street-color);">냥이</span> 상세 기록부</span>
+            <button type="button" class="rainbow-mini-btn" onclick="openRainbowModal()">🌈 기록</button>
+        </div>
+
+        <div class="box-panel" style="background:#fffdfd; border:1px solid #ffe1e1;">
+            <label style="font-size:12px; font-weight:700; color:var(--street-color); display:block; margin-bottom:10px;"><i class="fa-solid fa-pen-to-square"></i> 등록된 고양이 기본정보 수정</label>
+            <div class="input-group" style="margin-bottom:10px;">
+                <label>냥이 이름 수정</label>
+                <input type="text" id="cur-edit-name" class="form-control" placeholder="이름을 입력해 주세요" oninput="saveCurrentCatBasicInfo(false)" onblur="saveCurrentCatBasicInfo(true)">
+            </div>
+            <label class="file-upload-lbl" onclick="triggerCompressUpload('PROFILE_EDIT')">📷 대표사진 변경</label>
+            <div class="cat-status-row" style="margin-top:12px;">
+                <label class="form-control" style="display:flex; align-items:center; gap:8px; background:#fff; cursor:pointer;">
+                    <input type="checkbox" id="cur-input-favorite" onchange="saveCurrentCatBasicInfo(true)"> ⭐ 즐겨찾기 고정
+                </label>
+                <select id="cur-input-status" class="form-control" onchange="saveCurrentCatBasicInfo(true)">
+                    <option value="">상태 표시 없음</option>
+                    <option value="treatment">💊 치료중</option>
+                    <option value="injury">🤕 부상</option>
+                    <option value="hospital">🏥 병원예정</option>
+                    <option value="observe">⚠️ 관찰중</option>
+                </select>
+            </div>
+            <div class="hint-text">즐겨찾기 아이는 목록 맨 위에 고정되고, 상태 표시는 카드에 작은 배지로 보입니다.</div>
+            <button type="button" class="action-btn" style="background:#f8f9fa; color:#999; border:1px solid #eee; font-size:12px; padding:10px; margin-top:12px;" onclick="moveCurrentCatToTrash()">🗑️ 이 아이 휴지통으로 이동</button>
+        </div>
+
+        <button class="family-open-btn" type="button" onclick="openFamilyModal()">👪 가족관계도 열기 / 수정</button>
+        
+        <div class="box-panel">
+            <label style="font-size:12px; font-weight:700; color:#333;"><i class="fa-solid fa-images"></i> 냥이 전용 사진첩</label>
+            <div class="hint-text">기본 8장 이상 추가 가능하며, 사진은 자동 압축 저장됩니다. 사진별 수정·대표변경·삭제가 가능합니다.</div>
+            <label class="file-upload-lbl" onclick="triggerCompressUpload('ALBUM')">➕ 사진 추가</label>
+            <div class="album-count-note" id="album-count-note"></div>
+            <div class="album-grid" id="cur-album-target"></div>
+        </div>
+
+        <div class="box-panel" id="photo-compare-section">
+            <label style="font-size:12px; font-weight:700; color:#333;"><i class="fa-solid fa-code-compare"></i> 사진 비교</label>
+            <div class="hint-text">체형·상처·털 상태 변화를 볼 때 사진 2장을 골라 비교할 수 있어요.</div>
+            <div class="photo-compare-box">
+                <div class="photo-compare-card">
+                    <input type="text" id="photo-compare-label-a" class="form-control" placeholder="예: 2026-01" oninput="savePhotoCompareLabels()">
+                    <select id="photo-compare-a" class="form-control" style="margin-top:8px;" onchange="updatePhotoCompareView(true)"></select>
+                    <div id="photo-compare-view-a"></div>
+                </div>
+                <div class="photo-compare-card">
+                    <input type="text" id="photo-compare-label-b" class="form-control" placeholder="예: 2026-06" oninput="savePhotoCompareLabels()">
+                    <select id="photo-compare-b" class="form-control" style="margin-top:8px;" onchange="updatePhotoCompareView(true)"></select>
+                    <div id="photo-compare-view-b"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box-panel" 
+             style="background:#fffafb; border:1px solid #ffe8ec;">
+            <label style="font-size:12px; font-weight:700; color:var(--danger-color); display:block; margin-bottom:10px;"><i class="fa-solid fa-id-card"></i> 🚨 실종 대비 인상착의 서식</label>
+            <div class="input-group" style="margin-bottom:10px;">
+                <label style="color:#b55353;">• 털 색상 및 무늬 패턴</label>
+                <textarea class="form-control" id="cur-input-pattern" rows="5" style="height:130px;" oninput="saveCurrentState()" placeholder="예: 삼색이 무늬, 카오스, 코 밑 점, 꼬리 모양, 등/배 무늬 등"></textarea>
+            </div>
+            <div class="input-group" style="margin-bottom:10px;">
+                <label style="color:#b55353;">• TNR(중성화) 여부 및 특징</label>
+                <input type="text" class="form-control" id="cur-input-tnr" oninput="saveCurrentState()" placeholder="예: 왼쪽 귀 컷팅됨">
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+                <label style="color:#b55353;">• 고유 특징 / 기질</label>
+                <input type="text" class="form-control" id="cur-input-feature" oninput="saveCurrentState()" placeholder="예: 사람 경계 심함, 캔 소리에 반응">
+            </div>
+        </div>
+
+                <div class="input-group"><label>📍 주 활동 구역 / 밥자리 위치</label><input type="text" class="form-control" id="cur-input-zone" oninput="saveCurrentState()" placeholder="예: 103동 뒤 화단"></div>
+        <div class="input-group"><label>🗒️ 건강 및 케어 메모 (자동 저장)</label><textarea class="form-control" id="cur-input-memo" oninput="saveCurrentState()" placeholder="건강 상태나 특이사항을 적어주세요." style="height:150px; min-height:130px; line-height:1.55;"></textarea></div>
+        
+        <div class="box-panel" style="border:1px solid #fcd3d3; margin-top:20px;">
+            <label style="font-size:12px; font-weight:700; color:#ff6b6b; margin-bottom:8px; display:block;"><i class="fa-solid fa-clipboard-list"></i> 케어 히스토리</label>
+            <div class="hint-text" style="margin-bottom:10px; line-height:1.6;">치료/처치 기록은 길어지지 않도록 팝업에서 관리합니다.</div>
+            <button type="button" class="action-btn" style="background:#ff8e8e;" onclick="openCareHistoryModal()">📋 케어 히스토리 열기 / 기록 추가</button>
+        </div>
+
+
+    </div>
+
+
+<div class="section" style="background:#fff;">
+        <div class="section-title">
+            <span><i class="fa-solid fa-calendar-check"></i> 밥자리 전체 출석 달력</span>
+            <span style="font-size:11px; font-weight:normal; color:#999;">날짜 선택 후 여러 냥이 체크</span>
+        </div>
+        <div class="all-attendance-box">
+            <div class="all-attendance-head">
+                <div class="all-attendance-title">🐾 날짜별 밥자리 출석</div>
+                <div class="all-attendance-controls">
+                    <button type="button" class="all-attendance-month-btn" onclick="moveAllAttendanceMonth(-1)">◀</button>
+                    <span id="all-attendance-month-label"></span>
+                    <button type="button" class="all-attendance-month-btn" onclick="moveAllAttendanceMonth(1)">▶</button>
+                </div>
+            </div>
+            <div class="all-attendance-helper">까먹고 며칠 뒤에 기록할 때는 달력에서 해당 날짜를 누르고, 온 아이들을 한 번에 체크하면 됩니다.</div>
+            <div class="all-attendance-calendar" id="all-attendance-calendar-target"></div>
+            <div class="all-attendance-selected" id="all-attendance-selected-box"></div>
+        </div>
+    </div>
+<div class="cloud-modal" id="rainbow-modal">
+        <div class="cloud-modal-card">
+            <div class="cloud-modal-head">
+                <span>🌈 마지막 기록 / 명단 정리</span>
+                <button class="cloud-close" type="button" onclick="closeRainbowModal()">×</button>
+            </div>
+            <div class="hint-text" style="margin-bottom:12px; line-height:1.6;">
+                날짜만 눌러도 바로 무지개다리 상태가 되지 않게 수정했습니다. 아래 버튼을 눌러야 최종 기록됩니다.
+            </div>
+
+            <div class="input-group" style="margin-bottom:10px;">
+                <label style="font-size:12px; color:#8a7ca8; font-weight:700;">
+                    🌈 무지개다리 건넌 날
+                </label>
+                <input type="date"
+                id="rainbow-date"
+                class="form-control"
+                onchange="saveRainbowInfo(false)">
+            </div>
+
+            <div class="input-group" style="margin-bottom:14px;">
+                <label style="font-size:12px; color:#8a7ca8; font-weight:700;">
+                    🕊️ 마지막으로 남기고 싶은 메모
+                </label>
+                <textarea
+                id="rainbow-memo"
+                class="form-control"
+                rows="4"
+                placeholder="아이를 기억할 수 있는 메모를 남겨주세요."
+                oninput="saveRainbowInfo(false)"></textarea>
+            </div>
+
+            <button type="button" class="action-btn"
+            style="background:linear-gradient(135deg,#c3b6ff,#ffb7d5);"
+            onclick="markRainbowBridge()">
+            🌈 무지개다리 기록하기
+            </button>
+
+            <button type="button" class="action-btn"
+            style="background:#f8f9fa; color:#aaa; border:1px solid #eee; font-size:11px; padding:8px; margin-top:10px; font-weight:normal;"
+            onclick="moveCurrentCatToTrash()">
+            🗑️ 휴지통으로 이동
+            </button>
+        </div>
+    </div>
+
+
+        </div><!-- /tab-care -->
+
+    <div id="tab-rainbow" class="tab-panel">
+        <div class="rainbow-tab-page">
+            <div class="rainbow-tab-head">
+                <div style="font-weight:900; font-size:16px; margin-bottom:6px;">🌈 무지개다리 친구들</div>
+                <div id="rainbow-tab-summary">무지개다리 기록을 따로 모아 보여줍니다. 데이터는 기존 고양이 명단과 그대로 연동돼요.</div>
+            </div>
+            <div id="rainbow-grid-target" class="rainbow-tab-grid"></div>
+        </div>
+    </div><!-- /tab-rainbow -->
+
+
+    <div id="tab-trash" class="tab-panel">
+        <div class="rainbow-tab-page" style="background:#fafafa;">
+            <div class="rainbow-tab-head" style="border-color:#e9ecef; color:#666;">
+                <div style="font-weight:900; font-size:16px; margin-bottom:6px;">🗑️ 휴지통</div>
+                <div id="trash-tab-summary">명단에서 삭제한 아이들을 임시 보관합니다. 실수로 삭제해도 여기서 복구할 수 있어요.</div>
+            </div>
+            <div id="trash-grid-target" class="rainbow-tab-grid"></div>
+        </div>
+    </div><!-- /tab-trash -->
+
+    <div id="tab-garden" class="tab-panel">
+        <div class="cloud-garden-page">
+            <div class="cloud-garden-inner">
+                <button type="button" class="cloud-heart" onclick="openCloudCatForm()">♥</button>
+                <div class="cloud-title">우리들의 작은 구름 정원</div>
+                <div class="cloud-subtitle">하트를 누르면 고양이를 추가할 수 있어요</div>
+                <div class="cloud-backup-row">
+                    <button type="button" class="cloud-pill-btn" onclick="exportStreetData()">사진 포함 ZIP 백업</button>
+                    <button type="button" class="cloud-pill-btn" onclick="triggerImportStreet()">ZIP/JSON 복원</button>
+                </div>
+                <div class="cloud-card-grid" id="cloud-cat-grid"></div>
+            </div>
+        </div>
+
+        <div class="cloud-modal" id="cloud-cat-modal">
+            <div class="cloud-modal-card">
+                <div class="cloud-modal-head">
+                    <span id="cloud-modal-title">☁️ 작은구름 친구 등록</span>
+                    <button type="button" class="cloud-close" onclick="closeCloudCatForm()">×</button>
+                </div>
+                <div class="cloud-preview" id="cloud-photo-preview">🐱</div>
+                <button type="button" class="cloud-pill-btn" style="width:100%; margin-bottom:10px;" onclick="triggerCloudProfilePhoto()">사진 선택</button>
+                <div class="input-group"><label>이름</label><input type="text" id="cloud-name" class="form-control" placeholder="예: 까망이"></div>
+                <div class="input-group"><label>태어난 날 또는 만난 날</label><input type="date" id="cloud-met-date" class="form-control"></div>
+                <div class="input-group"><label>무지개다리 건넌 날</label><input type="date" id="cloud-passed-date" class="form-control"></div>
+                <div class="input-group"><label>이장 위치 / 기억할 장소</label><input type="text" id="cloud-location" class="form-control" placeholder="예: 뒷마당 꽃나무 옆"></div>
+                <div class="input-group"><label>메모</label><textarea id="cloud-memo" class="form-control" style="height:95px;" placeholder="아이를 기억할 수 있는 내용을 남겨주세요."></textarea></div>
+                <button type="button" class="action-btn" style="background:linear-gradient(135deg,#c3b6ff,#ffb7d5);" onclick="saveCloudCat()">저장하기</button>
+            </div>
+        </div>
+
+
+        <div class="cloud-modal" id="cloud-diary-modal">
+            <div class="cloud-modal-card cloud-large">
+                <div class="cloud-modal-title-big" id="cloud-diary-title">일기</div>
+                <input type="date" id="cloud-diary-date" class="cloud-input" style="margin-bottom:12px;">
+                <select id="cloud-diary-weather" class="cloud-select" style="margin-bottom:12px;">
+                    <option value="">날씨 선택</option>
+                    <option value="☀️ 맑음">☀️ 맑음</option>
+                    <option value="🌤️ 구름 조금">🌤️ 구름 조금</option>
+                    <option value="☁️ 흐림">☁️ 흐림</option>
+                    <option value="🌧️ 비">🌧️ 비</option>
+                    <option value="❄️ 눈">❄️ 눈</option>
+                    <option value="🌙 밤공기">🌙 밤공기</option>
+                </select>
+                <input type="text" id="cloud-diary-weather-memo" class="cloud-input" style="margin-bottom:12px;" placeholder="날씨 메모 예: 따뜻함, 선선함, 비 온 뒤 맑음">
+                <textarea id="cloud-diary-text" class="cloud-textarea" placeholder="오늘 기억하고 싶은 말을 남겨줘"></textarea>
+                <div class="cloud-button-row">
+                    <button type="button" class="cloud-gray-btn" onclick="closeCloudDiary()">닫기</button>
+                    <button type="button" class="cloud-pink-btn" onclick="saveCloudDiary()">일기 저장</button>
+                </div>
+                <div class="cloud-diary-list" id="cloud-diary-list"></div>
+            </div>
+        </div>
+
+        <div class="cloud-modal" id="cloud-album-modal">
+            <div class="cloud-modal-card cloud-large">
+                <div class="cloud-modal-title-big" id="cloud-album-title">앨범</div>
+                <div class="cloud-help-box">사진은 자동 압축 저장돼요. 사진까지 안전하게 보관하려면 사진 포함 ZIP 백업을 꼭 저장해 주세요.</div>
+                <button type="button" class="cloud-pill-btn" style="width:100%; margin-bottom:12px;" onclick="triggerCloudAlbumUploadForOpenCat()">앨범 사진 추가</button>
+                <div class="cloud-album-grid" id="cloud-album-grid"></div>
+                <button type="button" class="cloud-gray-btn" style="width:100%; margin-top:18px;" onclick="closeCloudAlbum()">닫기</button>
+            </div>
+        </div>
+
+    </div><!-- /tab-garden -->
+
+</div>
+
+
+
+<div id="family-modal" class="family-modal" onclick="closeFamilyModal(event)">
+    <div class="family-card" onclick="event.stopPropagation()">
+        <div class="family-head">
+            <div class="family-title">👪 <span id="family-cat-name">냥이</span> 가족관계도</div>
+            <button class="family-close" type="button" onclick="closeFamilyModal(event)">×</button>
+        </div>
+        <div class="hint-text" style="margin-bottom:12px;">부모·자식·형제·같이 다니는 아이를 적어두면 목록 외우기 훨씬 편해요. 입력하면 자동 저장됩니다.</div>
+        <div class="family-grid">
+            <div class="input-group"><label>엄마</label><input type="text" id="family-mother" class="form-control" placeholder="예: 온식삼색이" oninput="saveFamilyInfo()"></div>
+            <div class="input-group"><label>아빠</label><input type="text" id="family-father" class="form-control" placeholder="확실치 않으면 비워두기" oninput="saveFamilyInfo()"></div>
+            <div class="input-group"><label>자식</label><input type="text" id="family-children" class="form-control" placeholder="예: 꼬맹이, 꼬질이" oninput="saveFamilyInfo()"></div>
+            <div class="input-group"><label>형제/남매</label><input type="text" id="family-siblings" class="form-control" placeholder="예: 삼색이, 호섭이" oninput="saveFamilyInfo()"></div>
+            <div class="input-group family-full"><label>같이 다니는 아이 / 관계 메모</label><textarea id="family-note" class="form-control" style="height:110px;" placeholder="예: 꼬맹이와 늘 같이 옴. 감자는 관계 확실하지 않음." oninput="saveFamilyInfo()"></textarea></div>
+        </div>
+        <div class="family-summary" id="family-summary-box"></div>
+    </div>
+</div>
+
+
+<div id="care-history-modal" class="family-modal" onclick="closeCareHistoryModal(event)">
+    <div class="family-card" onclick="event.stopPropagation()">
+        <div class="family-head">
+            <div class="family-title">📋 <span id="care-history-cat-name">냥이</span> 케어 히스토리</div>
+            <button class="family-close" type="button" onclick="closeCareHistoryModal(event)">×</button>
+        </div>
+        <div class="box-panel" style="border:1px solid #fcd3d3; margin-top:0;">
+<label style="font-size:12px; font-weight:700; color:#ff6b6b; margin-bottom:8px; display:block;"><i class="fa-solid fa-capsules"></i> 케어 히스토리 / 치료·처치 기록</label>
+            
+            <div class="input-group" style="margin-bottom:8px;">
+                <select id="med-input-category" class="form-control">
+                    <option value="기타">📌 기타</option>
+                    <option value="병원">🏥 병원</option>
+                    <option value="투약">💊 투약</option>
+                    <option value="구충">🐛 구충</option>
+                    <option value="부상">🤕 부상</option>
+                    <option value="TNR">✂️ TNR</option>
+                    <option value="급식">🍽️ 급식</option>
+                </select>
+            </div>
+            <div class="input-group" style="margin-bottom:8px;">
+                <input type="date" id="med-input-date" class="form-control">
+            </div>
+
+            <div class="input-group" style="margin-bottom:8px;">
+                <input type="text" id="med-input-text" class="form-control" placeholder="예: 구내염 약 급여, 구충제 완료">
+            </div>
+            <button type="button" class="action-btn" style="background:#ff8e8e; padding:10px; font-size:12px;" onclick="addMedLog()">내역 저장하기</button>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px 0; gap:8px;">
+                <h4 id="med-history-title" style="font-size:11px; color:#666; font-weight:700; margin:0;"><i class="fa-solid fa-clock-rotate-left"></i> 케어 히스토리</h4>
+                <button class="small-toggle-btn" id="med-history-toggle" onclick="toggleMedHistory()" type="button">펼치기</button>
+            </div>
+            <div class="history-toolbar">
+                <input type="text" id="med-search-input" class="form-control" placeholder="기록 검색: 구충, 중성화, 상처..." oninput="renderMedLogsByActiveCat()">
+            </div>
+            <div class="history-list" id="med-logs-target" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<div id="photo-viewer-modal" class="photo-viewer-modal" onclick="closePhotoViewer()">
+    <button class="photo-viewer-close" type="button" onclick="closePhotoViewer(event)">×</button>
+    <img id="photo-viewer-img" class="photo-viewer-img" src="" alt="확대 사진" onclick="event.stopPropagation()">
+</div>
+
+<script>
+    /* 저장 안정화 v2: localStorage + IndexedDB 이중 저장 + 실시간 저장상태 표시 */
+    const STORAGE_KEYS = {
+        streetCats: 'shared_street_cats_data',
+        mainMemo: 'main_memo_data',
+        cloudGarden: 'cloud_garden_data'
+    };
+
+    const SAVE_DB_NAME = 'CatCareStableStorageDB';
+    const SAVE_DB_VERSION = 1;
+    const SAVE_STORE_NAME = 'keyValueStore';
+
+    let saveDbPromise = null;
+    let storageAvailable = false;
+    let lastSaveAt = null;
+    let lastSaveMessage = '저장 상태 확인 중';
+    let lastSaveOk = false;
+    let saveStatusTimer = null;
+    let pendingSaveTimers = {};
+    let cloudGardenCache = null;
+    let attendanceExtraCache = null;
+
+    function isStorageAvailable() {
+        try {
+            localStorage.setItem('__test__', '1');
+            localStorage.removeItem('__test__');
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    storageAvailable = isStorageAvailable();
+
+    function updateSaveStatus(text, type = 'saving') {
+        const btn = document.getElementById('save-status-btn');
+        if(!btn) return;
+
+        btn.classList.remove('saving', 'saved', 'warning', 'error');
+        btn.classList.add(type);
+        btn.textContent = text;
+    }
+
+    function markSaving() {
+        updateSaveStatus('저장 중...', 'saving');
+    }
+
+    function markSaved(message = '🛡️ 안전 저장 완료') {
+        lastSaveAt = new Date();
+        lastSaveMessage = message;
+        lastSaveOk = true;
+
+        const timeText = lastSaveAt.toLocaleTimeString('ko-KR', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        updateSaveStatus(`${message} ${timeText}`, 'saved');
+    }
+
+    function markSaveWarning(message = '⚠️ 일부 저장만 완료') {
+        lastSaveAt = new Date();
+        lastSaveMessage = message;
+        lastSaveOk = true;
+        updateSaveStatus(message, 'warning');
+    }
+
+    function markSaveError(message = '⚠️ 저장 실패') {
+        lastSaveMessage = message;
+        lastSaveOk = false;
+        updateSaveStatus(message, 'error');
+    }
+
+    function showSaveStatusDetail() {
+        const dbSupported = !!window.indexedDB;
+        const timeText = lastSaveAt
+            ? lastSaveAt.toLocaleString('ko-KR')
+            : '아직 저장 완료 기록 없음';
+
+        alert(
+            `저장 상태
+
+` +
+            `현재 상태: ${lastSaveMessage}
+` +
+            `마지막 저장: ${timeText}
+` +
+            `localStorage: ${storageAvailable ? '사용 가능' : '사용 불가'}
+` +
+            `IndexedDB: ${dbSupported ? '사용 가능' : '사용 불가'}
+
+` +
+            `※ 브라우저/휴대폰이 사이트 데이터를 완전히 삭제하면 자동저장 데이터도 사라질 수 있어요.
+` +
+            `중요한 기록은 사진 포함 ZIP 백업 파일도 가끔 저장해 주세요.`
+        );
+    }
+
+
+    function getByteSize(value) {
+        try {
+            return new Blob([String(value || '')]).size;
+        } catch(e) {
+            return String(value || '').length;
+        }
+    }
+
+    function formatByteSize(bytes) {
+        const n = Number(bytes) || 0;
+        if(n >= 1024 * 1024 * 1024) return (n / 1024 / 1024 / 1024).toFixed(2) + 'GB';
+        if(n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + 'MB';
+        if(n >= 1024) return (n / 1024).toFixed(1) + 'KB';
+        return n + 'B';
+    }
+
+    async function getBrowserStorageEstimateText(currentSize) {
+        if(!(navigator.storage && navigator.storage.estimate)) {
+            return '사용 가능 용량: 이 브라우저에서 확인 불가';
+        }
+        try {
+            const estimate = await navigator.storage.estimate();
+            const usage = typeof estimate.usage === 'number' ? estimate.usage : currentSize;
+            const quota = typeof estimate.quota === 'number' ? estimate.quota : null;
+            if(!quota) return `사용 중: 약 ${formatByteSize(usage)}\n사용 가능 용량: 브라우저가 총 용량을 제공하지 않음`;
+            const free = Math.max(quota - usage, 0);
+            const percent = quota ? ((usage / quota) * 100).toFixed(1) : '확인 불가';
+            return `브라우저 저장공간 사용 중: 약 ${formatByteSize(usage)}\n예상 총 용량: 약 ${formatByteSize(quota)}\n예상 남은 용량: 약 ${formatByteSize(free)}\n사용률: 약 ${percent}%`;
+        } catch(e) {
+            return '사용 가능 용량: 확인 실패';
+        }
+    }
+
+    async function stableSetItemNow(key, value) {
+        let localOk = false;
+        let idbOk = false;
+        try {
+            if(storageAvailable) {
+                localStorage.setItem(key, value);
+                localOk = true;
+            }
+        } catch(e) {
+            localOk = false;
+        }
+        try {
+            idbOk = await idbSetItem(key, value);
+        } catch(e) {
+            idbOk = false;
+        }
+        return { key, localOk, idbOk };
+    }
+
+    async function forceStableSaveAllData() {
+        const jobs = [];
+        try {
+            if(typeof streetCats !== 'undefined') {
+                jobs.push(stableSetItemNow(STORAGE_KEYS.streetCats, JSON.stringify(streetCats)));
+            }
+        } catch(e) {}
+        try {
+            const memoEl = document.getElementById('main-memo');
+            if(memoEl) jobs.push(stableSetItemNow(STORAGE_KEYS.mainMemo, memoEl.value));
+        } catch(e) {}
+        try {
+            if(typeof getCloudGardenData === 'function') {
+                jobs.push(stableSetItemNow(STORAGE_KEYS.cloudGarden, JSON.stringify(getCloudGardenData())));
+            }
+        } catch(e) {}
+        try {
+            const attendanceExtra = safeGetItem('attendance_extra_data');
+            if(attendanceExtra !== null && attendanceExtra !== undefined) {
+                jobs.push(stableSetItemNow('attendance_extra_data', attendanceExtra));
+            }
+        } catch(e) {}
+        return Promise.all(jobs);
+    }
+
+    async function runStorageDiagnosis() {
+        markSaving();
+
+        const forcedResults = await forceStableSaveAllData();
+        const testKey = '__catcare_storage_test__';
+        const testValue = 'ok-' + Date.now() + '-' + Math.random();
+
+        let localWrite = false;
+        let localRead = false;
+        let localDelete = false;
+        let idbWrite = false;
+        let idbRead = false;
+        let idbDelete = false;
+
+        storageAvailable = isStorageAvailable();
+
+        try {
+            localStorage.setItem(testKey, testValue);
+            localWrite = true;
+            localRead = localStorage.getItem(testKey) === testValue;
+            localStorage.removeItem(testKey);
+            localDelete = localStorage.getItem(testKey) === null;
+        } catch(e) {
+            localWrite = false;
+        }
+
+        try {
+            idbWrite = await idbSetItem(testKey, testValue);
+            idbRead = (await idbGetItem(testKey)) === testValue;
+            idbDelete = await idbRemoveItem(testKey);
+        } catch(e) {
+            idbWrite = false;
+        }
+
+        const keyList = [STORAGE_KEYS.streetCats, STORAGE_KEYS.mainMemo, STORAGE_KEYS.cloudGarden, 'attendance_extra_data'];
+        let totalSize = 0;
+        const rows = [];
+
+        for(const key of keyList) {
+            let value = safeGetItem(key);
+            if(!value) value = await idbGetItem(key);
+            const size = getByteSize(value || '');
+            totalSize += size;
+            rows.push(`${key}: ${value ? formatByteSize(size) : '없음'}`);
+        }
+
+        let catCount = 0;
+        let photoCount = 0;
+        try {
+            const catsRaw = safeGetItem(STORAGE_KEYS.streetCats) || await idbGetItem(STORAGE_KEYS.streetCats);
+            const cats = catsRaw ? JSON.parse(catsRaw) : [];
+            if(Array.isArray(cats)) {
+                catCount = cats.length;
+                photoCount = cats.reduce((sum, cat) => {
+                    const albumCount = Array.isArray(cat.album) ? cat.album.length : 0;
+                    return sum + (cat.photo ? 1 : 0) + albumCount;
+                }, 0);
+            }
+        } catch(e) {}
+
+        const displayMode = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone
+            ? '홈 화면 앱 모드로 보임'
+            : '브라우저 탭/일반 실행으로 보임';
+        const urlMode = location.protocol === 'file:'
+            ? '파일앱/로컬 HTML 실행 — 저장이 불안정할 수 있음'
+            : location.origin;
+
+        const localOk = localWrite && localRead && localDelete;
+        const idbOk = idbWrite && idbRead && idbDelete;
+        const forcedOk = forcedResults.length === 0 || forcedResults.some(r => r && (r.localOk || r.idbOk));
+        const estimateText = await getBrowserStorageEstimateText(totalSize);
+
+        if(localOk && idbOk && forcedOk) markSaved('🛡️ 저장 점검 정상');
+        else if((localOk || idbOk) && forcedOk) markSaveWarning('⚠️ 저장 일부 정상');
+        else markSaveError('⚠️ 저장 점검 실패');
+
+        const message =
+`🛡️ 저장 점검 결과
+
+` +
+`실행 방식: ${displayMode}\n` +
+`주소/출처: ${urlMode}\n\n` +
+`localStorage: ${localOk ? '정상' : '문제 있음'}\n` +
+`IndexedDB: ${idbOk ? '정상' : '문제 있음'}\n` +
+`강제 저장 동기화: ${forcedOk ? '완료' : '실패 가능'}\n\n` +
+`등록 개체: ${catCount}마리\n` +
+`저장된 대표/앨범 사진: 약 ${photoCount}장\n` +
+`현재 주요 데이터 용량: 약 ${formatByteSize(totalSize)}\n\n` +
+`${estimateText}\n\n` +
+`세부 저장 데이터\n` +
+rows.join('\n') +
+`\n\n※ localStorage 또는 IndexedDB 둘 중 하나라도 정상이면 자동저장 데이터가 남을 가능성이 높아요.\n` +
+`※ 둘 다 문제 있으면 앱 종료 후 기록이 사라질 수 있으니 바로 ZIP 백업을 저장해 주세요.\n` +
+`※ 파일앱에서 HTML을 직접 열면 저장공간이 매번 달라질 수 있어요. 가능하면 GitHub/Netlify 주소를 홈 화면에 추가해서 사용해 주세요.`;
+
+        alert(message);
+    }
+
+    function openSaveDB() {
+        if(!window.indexedDB) return Promise.resolve(null);
+        if(saveDbPromise) return saveDbPromise;
+
+        saveDbPromise = new Promise((resolve) => {
+            const request = indexedDB.open(SAVE_DB_NAME, SAVE_DB_VERSION);
+
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                if(!db.objectStoreNames.contains(SAVE_STORE_NAME)) {
+                    db.createObjectStore(SAVE_STORE_NAME);
+                }
+            };
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => {
+                console.warn('IndexedDB 열기 실패:', request.error);
+                resolve(null);
+            };
+        });
+
+        return saveDbPromise;
+    }
+
+    async function idbSetItem(key, value) {
+        const db = await openSaveDB();
+        if(!db) return false;
+
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(SAVE_STORE_NAME, 'readwrite');
+                const store = tx.objectStore(SAVE_STORE_NAME);
+                store.put(value, key);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => {
+                    console.warn('IndexedDB 저장 실패:', tx.error);
+                    resolve(false);
+                };
+            } catch(e) {
+                console.warn('IndexedDB 저장 예외:', e);
+                resolve(false);
+            }
+        });
+    }
+
+    async function idbGetItem(key) {
+        const db = await openSaveDB();
+        if(!db) return null;
+
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(SAVE_STORE_NAME, 'readonly');
+                const store = tx.objectStore(SAVE_STORE_NAME);
+                const req = store.get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            } catch(e) {
+                resolve(null);
+            }
+        });
+    }
+
+
+    async function idbRemoveItem(key) {
+        const db = await openSaveDB();
+        if(!db) return false;
+
+        return new Promise((resolve) => {
+            try {
+                const tx = db.transaction(SAVE_STORE_NAME, 'readwrite');
+                const store = tx.objectStore(SAVE_STORE_NAME);
+                store.delete(key);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            } catch(e) {
+                resolve(false);
+            }
+        });
+    }
+
+    function safeGetItem(key) {
+        if (storageAvailable) {
+            try {
+                return localStorage.getItem(key);
+            } catch(e) {
+                return window[`_fallback_${key}`] || null;
+            }
+        }
+        return window[`_fallback_${key}`] || null;
+    }
+
+    function countPhotoMarkersForStorage(value) {
+        const str = String(value || '');
+        const matches = str.match(/data:image\//g);
+        return matches ? matches.length : 0;
+    }
+
+    function pickRicherStoredValue(localValue, idbValue) {
+        if(!localValue) return idbValue || null;
+        if(!idbValue) return localValue || null;
+
+        const localPhotos = countPhotoMarkersForStorage(localValue);
+        const idbPhotos = countPhotoMarkersForStorage(idbValue);
+
+        // 사진이 들어간 IndexedDB 값이 더 풍부하면 그 값을 우선 사용합니다.
+        // localStorage가 용량 제한 때문에 사진 없는/낡은 값만 남는 경우를 막기 위한 안전장치입니다.
+        if(idbPhotos > localPhotos) return idbValue;
+        if(idbPhotos === localPhotos && String(idbValue).length > String(localValue).length * 1.15) return idbValue;
+
+        return localValue;
+    }
+
+    async function safeGetItemAsync(key) {
+        const localValue = safeGetItem(key);
+        const idbValue = await idbGetItem(key);
+        const picked = pickRicherStoredValue(localValue, idbValue);
+
+        // localStorage에 다시 밀어 넣다가 용량 초과가 나도 무시합니다. IndexedDB 값은 유지됩니다.
+        if(picked && picked === idbValue && storageAvailable) {
+            try { localStorage.setItem(key, picked); } catch(e) {}
+        }
+        return picked;
+    }
+
+    function safeSetItem(key, value, options = {}) {
+        const silent = !!options.silent;
+        const showAlertOnFail = options.alertOnFail !== false && !silent;
+        let localOk = false;
+        let memoryFallbackOk = false;
+
+        if(!silent) markSaving();
+
+        if (storageAvailable) {
+            try {
+                localStorage.setItem(key, value);
+                localOk = true;
+            } catch(e) {
+                console.error("localStorage 저장 실패:", e);
+                // localStorage 용량 초과/권한 문제여도 IndexedDB 저장을 한 번 더 시도합니다.
+                // 이 단계에서는 아직 실제 저장 실패로 확정하지 않습니다.
+            }
+        } else {
+            // 브라우저 저장소가 막힌 환경에서 같은 화면 안에서라도 데이터가 유지되도록 임시 보관합니다.
+            window[`_fallback_${key}`] = value;
+            memoryFallbackOk = true;
+        }
+
+        idbSetItem(key, value).then((idbOk) => {
+            if(localOk && idbOk) {
+                if(!silent) markSaved('🛡️ 안전 저장 완료');
+            } else if(localOk || idbOk) {
+                if(!silent) markSaveWarning(localOk ? '✅ 기본 저장 완료' : '🛡️ 보조 저장 완료');
+            } else if(memoryFallbackOk) {
+                if(!silent) markSaveWarning('⚠️ 임시 저장만 완료');
+            } else {
+                if(!silent) markSaveError('⚠️ 저장 실패');
+                if(showAlertOnFail) {
+                    alert("저장 공간이 부족하거나 브라우저 저장 권한이 막혀 저장하지 못했어요. 사진을 줄이거나 백업 후 정리해 주세요.");
+                }
+            }
+        });
+
+        return true;
+    }
+
+    function debouncedSafeSetItem(key, value, delay = 500) {
+        markSaving();
+        if(pendingSaveTimers[key]) clearTimeout(pendingSaveTimers[key]);
+        pendingSaveTimers[key] = setTimeout(() => {
+            safeSetItem(key, value);
+            delete pendingSaveTimers[key];
+        }, delay);
+        return true;
+    }
+
+    function saveMainMemo() {
+        const el = document.getElementById('main-memo');
+        if(!el) return;
+        debouncedSafeSetItem(STORAGE_KEYS.mainMemo, el.value);
+    }
+    
+    async function initializeStableStorageData() {
+        markSaving();
+
+        const savedMainMemo = await safeGetItemAsync(STORAGE_KEYS.mainMemo);
+        const memoEl = document.getElementById('main-memo');
+        if(savedMainMemo && memoEl) memoEl.value = savedMainMemo;
+
+        const savedStreetCats = await safeGetItemAsync(STORAGE_KEYS.streetCats);
+        if(savedStreetCats) {
+            try {
+                const parsedCats = JSON.parse(savedStreetCats);
+                if(Array.isArray(parsedCats)) {
+                    streetCats = parsedCats;
+                    activeCatId = streetCats[0] ? streetCats[0].id : null;
+                }
+            } catch(e) {
+                console.warn('길냥이 데이터 복구 실패:', e);
+            }
+        }
+
+        const savedCloudGarden = await safeGetItemAsync(STORAGE_KEYS.cloudGarden);
+        if(savedCloudGarden) {
+            try {
+                const parsedGarden = JSON.parse(savedCloudGarden);
+                cloudGardenCache = parsedGarden && parsedGarden.profiles ? parsedGarden : { profiles: [] };
+            } catch(e) {
+                console.warn('작은구름정원 데이터 복구 실패:', e);
+                cloudGardenCache = null;
+            }
+        }
+
+        const savedAttendanceExtra = await safeGetItemAsync('attendance_extra_data');
+        if(savedAttendanceExtra) {
+            try {
+                attendanceExtraCache = JSON.parse(savedAttendanceExtra) || {};
+            } catch(e) {
+                console.warn('출석 사진/메모 데이터 복구 실패:', e);
+                attendanceExtraCache = {};
+            }
+        }
+
+        renderAll();
+        initGarden();
+        markSaved('🛡️ 자동복구/저장 준비 완료');
+    }
+
+    window.addEventListener('load', () => {
+        initializeStableStorageData();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if(event.key === 'Escape') closeFamilyModal(event);
+    });
+
+    const globalDateInput = document.getElementById('global-date');
+    globalDateInput.value = new Date().toISOString().substring(0, 10);
+    globalDateInput.addEventListener('change', () => {
+        document.getElementById('med-input-date').value = globalDateInput.value;
+        selectedAllAttendanceDate = globalDateInput.value;
+        renderAll();
+    });
+
+    let streetCats = [];
+    try {
+        const localData = safeGetItem(STORAGE_KEYS.streetCats);
+        streetCats = localData ? JSON.parse(localData) : [];
+    } catch(e) {
+        streetCats = [];
+    }
+
+    if (!streetCats || streetCats.length === 0) {
+        streetCats = [
+            { 
+                id: 1001, name: "노랑이(샘플)", attended: true, zone: "놀이터 화단 부근", memo: "순하고 착해서 밥을 잘 먹음", 
+                photo: "", pattern: "치즈 태비 무늬", tnr: "TNR 완료 (귀 컷팅)", feature: "사람을 잘 따름", 
+                album: [], attendanceHistory: {}, medLogs: [{date: "2026-05-20", text: "영양제 및 약 급여 완료"}] 
+            }
+        ];
+    }
+    
+    let activeCatId = streetCats[0] ? streetCats[0].id : null;
+    let tempPhotoBase64 = "";
+    let editingAlbumIndex = null;
+    function normalizeCat(cat) {
+        if(!cat) return cat;
+        if(!Array.isArray(cat.album)) cat.album = [];
+        if(!cat.attendanceHistory || typeof cat.attendanceHistory !== 'object' || Array.isArray(cat.attendanceHistory)) cat.attendanceHistory = {};
+        if(!Array.isArray(cat.medLogs)) cat.medLogs = [];
+        if(!cat.family || typeof cat.family !== 'object' || Array.isArray(cat.family)) {
+            cat.family = { mother: '', father: '', children: '', siblings: '', note: '' };
+        } else {
+            cat.family.mother = cat.family.mother || '';
+            cat.family.father = cat.family.father || '';
+            cat.family.children = cat.family.children || '';
+            cat.family.siblings = cat.family.siblings || '';
+            cat.family.note = cat.family.note || '';
+        }
+        if(!cat.photoCompare || typeof cat.photoCompare !== 'object' || Array.isArray(cat.photoCompare)) {
+            cat.photoCompare = { labelA: '', labelB: '', indexA: '', indexB: '' };
+        } else {
+            cat.photoCompare.labelA = cat.photoCompare.labelA || '';
+            cat.photoCompare.labelB = cat.photoCompare.labelB || '';
+            cat.photoCompare.indexA = cat.photoCompare.indexA || '';
+            cat.photoCompare.indexB = cat.photoCompare.indexB || '';
+        }
+        if(typeof cat.name !== 'string') cat.name = String(cat.name || '');
+        if(typeof cat.photo !== 'string') cat.photo = '';
+        if(typeof cat.pattern !== 'string') cat.pattern = '';
+        if(typeof cat.tnr !== 'string') cat.tnr = '';
+        if(typeof cat.feature !== 'string') cat.feature = '';
+        if(typeof cat.zone !== 'string') cat.zone = '';
+        if(typeof cat.memo !== 'string') cat.memo = '';
+        if(typeof cat.status !== 'string') cat.status = '';
+        cat.favorite = !!cat.favorite;
+        cat.attended = !!cat.attended;
+        cat.isRainbow = !!cat.isRainbow;
+        cat.isDeleted = !!cat.isDeleted;
+        return cat;
+    }
+
+    let attendanceViewDate = new Date();
+    let allAttendanceViewDate = new Date();
+    let selectedAllAttendanceDate = new Date().toISOString().substring(0, 10);
+    const MAX_ALBUM_PHOTOS = 30;
+    const MAX_ATTENDANCE_PHOTOS = 6; // 날짜별 밥자리 확인용 사진은 저장 안정성을 위해 6장 제한
+    let medHistoryExpanded = false;
+
+    function getTodayString() {
+        return globalDateInput.value;
+    }
+
+    function triggerCompressUpload(mode, editIndex = null) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = mode === 'ALBUM' && editIndex === null;
+
+        input.onchange = async (e) => {
+            const files = Array.from(e.target.files || []);
+            if(files.length === 0) return;
+
+            if(mode === 'NEW') {
+                tempPhotoBase64 = await compressImageFile(files[0], 900, 0.86);
+                document.getElementById('reg-photo-status').innerText = "✅ 프로필 사진 압축 완료";
+                return;
+            }
+
+            if(mode === 'PROFILE_EDIT') {
+                const cur = streetCats.find(c => c.id === activeCatId);
+                if(!cur) return;
+                const compressedBase64 = await compressImageFile(files[0], 1600, 0.88);
+                cur.photo = compressedBase64;
+                if(!cur.album) cur.album = [];
+                if(!cur.album.includes(compressedBase64)) cur.album.unshift(compressedBase64);
+                saveCore();
+                renderAll();
+                return;
+            }
+
+            if(mode === 'ALBUM') {
+                const cur = streetCats.find(c => c.id === activeCatId);
+                if(!cur) return;
+                if(!cur.album) cur.album = [];
+
+                if(editIndex !== null) {
+                    cur.album[editIndex] = await compressImageFile(files[0], 1600, 0.88);
+                    if(editIndex === 0 || !cur.photo) cur.photo = cur.album[editIndex];
+                    saveCore();
+                    renderAll();
+                    return;
+                }
+
+                for(const file of files) {
+                    if(cur.album.length >= MAX_ALBUM_PHOTOS) {
+                        alert(`사진은 최대 ${MAX_ALBUM_PHOTOS}장까지 저장할 수 있어요.`);
+                        break;
+                    }
+                    const compressedBase64 = await compressImageFile(file, 1600, 0.88);
+                    cur.album.push(compressedBase64);
+                    if(!cur.photo) cur.photo = compressedBase64;
+                }
+                saveCore();
+                renderAll();
+            }
+        };
+        input.click();
+    }
+
+    function compressImageFile(file, maxSide = 1600, quality = 0.88) {
+        return new Promise((resolve, reject) => {
+            if(!file || !file.type || !file.type.startsWith('image/')) {
+                reject(new Error('이미지 파일이 아닙니다.'));
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    const longestSide = Math.max(width, height);
+
+                    // 얼굴·무늬 확인용이라 과압축하지 않음: 긴 변만 제한하고 품질은 높게 유지
+                    if(longestSide > maxSide) {
+                        const ratio = maxSide / longestSide;
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = reject;
+                img.src = event.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function addNewStreetCat() {
+        const nameEl = document.getElementById('reg-name');
+        if(!nameEl) {
+            alert('등록 입력칸을 찾지 못했어요. 파일을 새로고침한 뒤 다시 시도해 주세요.');
+            return;
+        }
+
+        const name = nameEl.value.trim();
+        if(!name) return alert('이름을 입력해 주세요.');
+
+        const newObj = {
+            id: Date.now(),
+            name: name,
+            attended: false,
+            zone: "",
+            memo: "",
+            photo: tempPhotoBase64 || "",
+            pattern: "",
+            tnr: "",
+            feature: "",
+            album: tempPhotoBase64 ? [tempPhotoBase64] : [],
+            attendanceHistory: {},
+            medLogs: [],
+            isRainbow: false,
+            rainbowDate: "",
+            rainbowMemo: "",
+            favorite: false,
+            status: "",
+            photoCompare: { a: 0, b: 1, labelA: "", labelB: "" }
+        };
+
+        streetCats.push(newObj);
+
+        const saved = saveCore();
+        if(!saved) {
+            streetCats = streetCats.filter(c => c.id !== newObj.id);
+            return;
+        }
+
+        nameEl.value = "";
+        tempPhotoBase64 = "";
+
+        const statusEl = document.getElementById('reg-photo-status');
+        if(statusEl) statusEl.innerText = "선택된 사진 없음 (기본 아이콘 대체)";
+
+        activeCatId = newObj.id;
+        renderAll();
+        alert('친구 등록이 완료됐어요.');
+    }
+
+
+    function renderAll() {
+        const grid = document.getElementById('street-grid-target'); grid.innerHTML = '';
+        const liveCatsForGrid = getSortedStreetCats().filter(cat => !cat.isDeleted);
+        if(activeCatId && !liveCatsForGrid.some(c => c.id === activeCatId)) {
+            activeCatId = liveCatsForGrid[0] ? liveCatsForGrid[0].id : null;
+        }
+        if(liveCatsForGrid.length === 0) {
+            grid.innerHTML = '<p style="grid-column: span 4; text-align:center; padding:30px; font-size:12px; color:#999;">현재 등록된 고양이가 없습니다.</p>';
+            document.getElementById('detail-section').style.display = 'none';
+            const rainbowSecEmpty = document.getElementById('rainbow-section');
+            if(rainbowSecEmpty) rainbowSecEmpty.style.display = 'none';
+            renderAllAttendanceCalendar();
+            return;
+        }
+
+        const sortedStreetCats = liveCatsForGrid;
+
+        sortedStreetCats.forEach(cat => {
+            ensureCatMeta(cat);
+            const imgHtml = cat.photo ? `<img src="${cat.photo}">` : '🐈';
+            const statusBadge = getStatusBadgeHtml(cat.status);
+            const favBadge = cat.favorite ? '<span class="cat-mini-badge">⭐</span>' : '';
+            const lastSeenInfo = getLastSeenInfo(cat);
+            grid.innerHTML += `
+                <div class="street-item ${activeCatId === cat.id ? 'active' : ''} ${(cat.attended && !cat.isRainbow) ? 'attended' : ''} ${cat.isRainbow ? 'rainbow' : ''}" onclick="selectCat(${cat.id})">
+                    <div class="street-circle">${imgHtml}</div>
+                    <div class="street-attendance"><i class="fa-solid fa-check"></i></div>
+                    <div style="font-size:11px; margin-top:6px; font-weight:600; text-align:center; width:66px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:${cat.isRainbow ? '#999' : '#333'};">${cat.isRainbow ? '🌈 ' : ''}${escapeHtml(cat.name || '이름 없음')}</div>
+                    <div class="cat-badge-row">${favBadge}${statusBadge}</div>
+                    <div class="cat-last-seen ${lastSeenInfo.warn ? 'warn' : ''}">${lastSeenInfo.text}</div>
+                </div>
+            `;
+        });
+
+        const detailSec = document.getElementById('detail-section');
+        const cur = streetCats.find(c => c.id === activeCatId && !c.isDeleted);
+
+        if(cur) {
+            detailSec.style.display = 'block';
+            const rainbowSec = document.getElementById('rainbow-section');
+            if(rainbowSec) rainbowSec.style.display = 'block';
+            document.getElementById('cur-name').innerText = cur.name;
+            ensureCatMeta(cur);
+            const editNameEl = document.getElementById('cur-edit-name');
+            if(editNameEl && document.activeElement !== editNameEl) editNameEl.value = cur.name || '';
+            const favEl = document.getElementById('cur-input-favorite');
+            if(favEl) favEl.checked = !!cur.favorite;
+            const statusEl = document.getElementById('cur-input-status');
+            if(statusEl) statusEl.value = cur.status || '';
+            if(!cur.attendanceHistory) cur.attendanceHistory = {};
+            cur.attended = !!cur.attendanceHistory[getTodayString()];
+
+            document.getElementById('cur-input-zone').value = cur.zone || '';
+            document.getElementById('cur-input-memo').value = cur.memo || '';
+            
+            document.getElementById('cur-input-pattern').value = cur.pattern || '';
+            document.getElementById('cur-input-tnr').value = cur.tnr || '';
+            document.getElementById('cur-input-feature').value = cur.feature || '';
+            if(document.getElementById('rainbow-date')) document.getElementById('rainbow-date').value = cur.rainbowDate || '';
+            if(document.getElementById('rainbow-memo')) document.getElementById('rainbow-memo').value = cur.rainbowMemo || '';
+
+            document.getElementById('med-input-date').value = globalDateInput.value;
+
+            const albumTarget = document.getElementById('cur-album-target');
+            const albumNote = document.getElementById('album-count-note');
+            albumTarget.innerHTML = '';
+            if(!cur.album) cur.album = [];
+            if(albumNote) albumNote.innerText = `저장된 사진 ${cur.album.length}/${MAX_ALBUM_PHOTOS}장`;
+
+            if(cur.album.length > 0) {
+                cur.album.forEach((imgSrc, index) => {
+                    albumTarget.innerHTML += `
+                        <div class="album-item">
+                            <img src="${imgSrc}" onclick="openPhotoViewer(event, this.src)">
+                            <button type="button" class="album-del-btn" onclick="deleteAlbumPhoto(event, ${index})">×</button>
+                            <div class="album-actions">
+                                <button type="button" class="album-edit-btn" onclick="editAlbumPhoto(event, ${index})">수정</button>
+                                <button type="button" class="album-profile-btn" onclick="setAsProfile(${index})">대표</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                albumTarget.innerHTML = '<p style="grid-column: span 3; padding:16px; font-size:11px; color:#bbb; text-align:center;">사진첩이 비어있습니다.</p>';
+            }
+
+            renderAttendanceCalendar(cur);
+            renderPhotoCompare(cur);
+            renderMedLogs(cur);
+        } else {
+            detailSec.style.display = 'none';
+            const rainbowSec = document.getElementById('rainbow-section');
+            if(rainbowSec) rainbowSec.style.display = 'none';
+        }
+        renderAllAttendanceCalendar();
+        renderRainbowTab();
+    }
+
+
+    function getCatsByAttendanceDate(dateKey) {
+        return streetCats.filter(cat => cat.attendanceHistory && cat.attendanceHistory[dateKey]);
+    }
+
+    function moveAllAttendanceMonth(diff) {
+        allAttendanceViewDate.setMonth(allAttendanceViewDate.getMonth() + diff);
+        renderAllAttendanceCalendar();
+    }
+
+    function selectAllAttendanceDate(dateKey) {
+        selectedAllAttendanceDate = dateKey;
+        renderAllAttendanceCalendar();
+    }
+
+    function toggleCatAttendanceForDate(catId, dateKey) {
+        const cat = streetCats.find(c => c.id === catId);
+        if(!cat) return;
+        if(!cat.attendanceHistory) cat.attendanceHistory = {};
+        cat.attendanceHistory[dateKey] = !cat.attendanceHistory[dateKey];
+        cat.attended = !!cat.attendanceHistory[getTodayString()];
+        saveCore();
+        renderAll();
+    }
+
+    function renderAllAttendanceCalendar() {
+        const target = document.getElementById('all-attendance-calendar-target');
+        const label = document.getElementById('all-attendance-month-label');
+        const selectedBox = document.getElementById('all-attendance-selected-box');
+        if(!target || !label || !selectedBox) return;
+
+        const year = allAttendanceViewDate.getFullYear();
+        const month = allAttendanceViewDate.getMonth();
+        const todayKey = getTodayString();
+
+        label.innerText = `${year}년 ${month + 1}월`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+
+        let html = '';
+        ['일','월','화','수','목','금','토'].forEach(w => {
+            html += `<div class="all-attendance-day week">${w}</div>`;
+        });
+
+        for(let i = 0; i < firstDay; i++) {
+            html += `<div class="all-attendance-day blank"></div>`;
+        }
+
+        for(let d = 1; d <= lastDate; d++) {
+            const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const attendedCats = getCatsByAttendanceDate(dateKey);
+            const isToday = dateKey === todayKey;
+            const attendanceExtra = getAttendanceExtra(dateKey);
+            const hasNote = !!(attendanceExtra.note && attendanceExtra.note.trim());
+            const hasPhotos = !!(attendanceExtra.photos && attendanceExtra.photos.length);
+            const hasAttendance = attendedCats.length > 0;
+            const hasAnyRecord = hasAttendance || hasNote || hasPhotos;
+            const miniPhotos = attendedCats.slice(0, 4).map(cat => {
+                if(cat.photo) return `<img class="all-attendance-mini-photo" src="${cat.photo}" alt="">`;
+                return `<span class="all-attendance-mini-photo">🐈</span>`;
+            }).join('');
+            const more = attendedCats.length > 4 ? `<span class="all-attendance-mini-photo all-attendance-more">+${attendedCats.length - 4}</span>` : '';
+            const extraMarks = `${hasNote ? '<span class="all-attendance-mini-photo">📝</span>' : ''}${hasPhotos ? '<span class="all-attendance-mini-photo">📷</span>' : ''}`;
+
+            html += `
+                <div class="all-attendance-day ${hasAnyRecord ? 'has-attendance' : ''} ${isToday ? 'today' : ''} ${dateKey === selectedAllAttendanceDate ? 'selected' : ''}" onclick="selectAllAttendanceDate('${dateKey}')">
+                    <div>${d}</div>
+                    <div class="all-attendance-mini-photos">${miniPhotos}${more}${extraMarks}</div>
+                </div>
+            `;
+        }
+
+        target.innerHTML = html;
+        renderAllAttendanceSelectedBox();
+    }
+
+    function renderAllAttendanceSelectedBox() {
+        const selectedBox = document.getElementById('all-attendance-selected-box');
+        if(!selectedBox) return;
+
+        if(!streetCats.length) {
+            selectedBox.innerHTML = '<div class="all-attendance-helper">등록된 친구가 없어서 출석체크를 할 수 없습니다.</div>';
+            return;
+        }
+
+        const catButtons = getSortedStreetCats().filter(cat => !cat.isRainbow && !cat.isDeleted).map(cat => {
+            ensureCatMeta(cat);
+            if(!cat.attendanceHistory) cat.attendanceHistory = {};
+            const checked = !!cat.attendanceHistory[selectedAllAttendanceDate];
+            const photo = cat.photo ? `<img src="${cat.photo}" alt="">` : '🐈';
+            const statusBadge = getStatusBadgeText(cat.status);
+            const favBadge = cat.favorite ? '⭐' : '';
+            return `
+                <div class="all-cat-check-item ${checked ? 'checked' : ''}" onclick="toggleCatAttendanceForDate(${cat.id}, '${selectedAllAttendanceDate}')">
+                    <div class="all-cat-check-mark"><i class="fa-solid fa-check"></i></div>
+                    <div class="all-cat-check-photo">${photo}</div>
+                    <div class="all-cat-check-name">${escapeHtml(cat.name || '이름 없음')}</div>
+                    <div class="all-cat-badges">${favBadge ? `<span class="cat-mini-badge">${favBadge}</span>` : ''}${statusBadge ? `<span class="cat-mini-badge">${statusBadge}</span>` : ''}</div>
+                </div>
+            `;
+        }).join('');
+
+        const attendanceExtra = getAttendanceExtra(selectedAllAttendanceDate);
+        const safeNote = escapeHtml(attendanceExtra.note || '');
+        const photos = Array.isArray(attendanceExtra.photos) ? attendanceExtra.photos : [];
+
+        const photoHtml = photos.map((src, idx) => `
+            <div class="album-item">
+                <img src="${src}" onclick="openPhotoViewer(event, this.src)" alt="밥자리 확인 사진 ${idx + 1}">
+                <button type="button" class="album-del-btn" onclick="deleteAttendancePhoto(event, '${selectedAllAttendanceDate}', ${idx})">×</button>
+            </div>
+        `).join('');
+
+        selectedBox.innerHTML = `
+            <div class="all-attendance-selected-date">${selectedAllAttendanceDate} 출석 체크</div>
+            <div class="all-cat-check-grid">${catButtons}</div>
+
+            <div class="input-group" style="margin-top:16px; margin-bottom:10px;">
+                <label>📝 이 날짜 밥자리 메모</label>
+                <textarea
+                    id="attendance-note-input"
+                    class="form-control"
+                    placeholder="예: 오늘 물 거의 없음 / 새로운 아이 등장 / 사료 남음 / 특정 아이 상태 확인 필요"
+                    oninput="saveAttendanceNote()"
+                    style="height:135px; min-height:120px; line-height:1.55;"
+                >${safeNote}</textarea>
+            </div>
+
+            <div class="input-group" style="margin-top:12px; margin-bottom:0;">
+                <label>📷 이 날짜 확인용 사진</label>
+                <label class="file-upload-lbl" onclick="uploadAttendancePhotos('${selectedAllAttendanceDate}')">➕ 사진 추가</label>
+                <div class="hint-text">현재 ${photos.length}/6장 · 저장 안정성을 위해 일반 앨범보다 더 작게 압축해요.</div>
+                <div class="album-grid" style="margin-top:10px;">
+                    ${photoHtml || '<p style="grid-column: span 3; padding:12px; font-size:11px; color:#bbb; text-align:center;">등록된 확인용 사진이 없습니다.</p>'}
+                </div>
+            </div>
+        `;
+    }
+
+
+    function ensureCatMeta(cat) {
+        if(!cat) return;
+        if(typeof cat.favorite !== 'boolean') cat.favorite = false;
+        if(typeof cat.status !== 'string') cat.status = '';
+        if(!cat.family) cat.family = { mother: '', father: '', children: '', siblings: '', note: '' };
+        if(!cat.photoCompare) cat.photoCompare = { a: 0, b: 1, labelA: '', labelB: '' };
+        if(typeof cat.isDeleted !== 'boolean') cat.isDeleted = false;
+        if(typeof cat.deletedAt !== 'string') cat.deletedAt = '';
+        if(typeof cat.deleteReason !== 'string') cat.deleteReason = '';
+    }
+
+    function getStatusBadgeText(status) {
+        const map = { treatment: '💊', injury: '🤕', hospital: '🏥', observe: '⚠️' };
+        return map[status] || '';
+    }
+
+    function getStatusBadgeHtml(status) {
+        const label = getStatusBadgeText(status);
+        return label ? `<span class="cat-mini-badge">${label}</span>` : '';
+    }
+
+    function getSortedStreetCats() {
+        return [...streetCats].sort((a, b) => {
+            ensureCatMeta(a); ensureCatMeta(b);
+            const aDeleted = !!a.isDeleted;
+            const bDeleted = !!b.isDeleted;
+            if(aDeleted !== bDeleted) return aDeleted ? 1 : -1;
+            const aRainbow = !!a.isRainbow;
+            const bRainbow = !!b.isRainbow;
+            if(aRainbow !== bRainbow) return aRainbow ? 1 : -1;
+            if(a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+            return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        });
+    }
+
+    function getLastSeenDate(cat) {
+        if(!cat || !cat.attendanceHistory) return '';
+        return Object.keys(cat.attendanceHistory).filter(k => cat.attendanceHistory[k]).sort().pop() || '';
+    }
+
+    function daysBetween(dateA, dateB) {
+        const a = new Date(dateA + 'T00:00:00');
+        const b = new Date(dateB + 'T00:00:00');
+        if(isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+        return Math.floor((b - a) / 86400000);
+    }
+
+    function getLastSeenInfo(cat) {
+        if(cat && cat.isRainbow) {
+            return { text: cat.rainbowDate ? `🌈 ${cat.rainbowDate}` : '🌈 무지개다리', warn: false };
+        }
+        const last = getLastSeenDate(cat);
+        if(!last) return { text: '목격 기록 없음', warn: false };
+        const diff = daysBetween(last, getTodayString());
+        if(diff !== null && diff >= 7) return { text: `⚠️ ${diff}일째 미출현`, warn: true };
+        return { text: `확인 ${last.slice(5)}`, warn: false };
+    }
+
+
+    function toggleStreetCatFromList(id) {
+        activeCatId = id;
+
+        const cat = streetCats.find(c => c.id === id);
+        if(!cat) return;
+
+        if(!cat.attendanceHistory)
+            cat.attendanceHistory = {};
+
+        const today = getTodayString();
+        cat.attendanceHistory[today] =
+            !cat.attendanceHistory[today];
+
+        cat.attended =
+            !!cat.attendanceHistory[today];
+
+        saveCore();
+        renderAll();
+    }
+
+    function selectCat(id) { activeCatId = id; renderAll(); }
+    function toggleAttendance() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(cur) {
+            if(!cur.attendanceHistory) cur.attendanceHistory = {};
+            const today = getTodayString();
+            cur.attendanceHistory[today] = !cur.attendanceHistory[today];
+            cur.attended = !!cur.attendanceHistory[today];
+            saveCore();
+            renderAll();
+        }
+    }
+
+    function moveAttendanceMonth(diff) {
+        attendanceViewDate.setMonth(attendanceViewDate.getMonth() + diff);
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(cur) renderAttendanceCalendar(cur);
+    }
+
+    function renderAttendanceCalendar(cur) {
+        const target = document.getElementById('attendance-calendar-target');
+        const label = document.getElementById('attendance-month-label');
+        if(!target || !cur) return;
+
+        if(!cur.attendanceHistory) cur.attendanceHistory = {};
+        const year = attendanceViewDate.getFullYear();
+        const month = attendanceViewDate.getMonth();
+        const todayKey = getTodayString();
+
+        if(label) label.innerText = `${year}년 ${month + 1}월`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+
+        let html = '';
+        ['일','월','화','수','목','금','토'].forEach(w => {
+            html += `<div class="attendance-day week">${w}</div>`;
+        });
+
+        for(let i = 0; i < firstDay; i++) {
+            html += `<div class="attendance-day"></div>`;
+        }
+
+        for(let d = 1; d <= lastDate; d++) {
+            const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const checked = !!cur.attendanceHistory[dateKey];
+            const isToday = dateKey === todayKey;
+            html += `
+                <div class="attendance-day ${checked ? 'checked' : ''} ${isToday ? 'today' : ''}">
+                    ${d}
+                    ${checked ? '<span class="attendance-paw">🐾</span>' : ''}
+                </div>
+            `;
+        }
+
+        target.innerHTML = html;
+    }
+
+    function saveCurrentCatBasicInfo(shouldRender) {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        const nameEl = document.getElementById('cur-edit-name');
+        if(!cur || !nameEl) return;
+
+        const nextName = nameEl.value.trim();
+        if(!nextName) return;
+
+        cur.name = nextName;
+        const favEl = document.getElementById('cur-input-favorite');
+        const statusEl = document.getElementById('cur-input-status');
+        cur.favorite = !!(favEl && favEl.checked);
+        cur.status = statusEl ? statusEl.value : (cur.status || '');
+        const titleName = document.getElementById('cur-name');
+        if(titleName) titleName.innerText = nextName;
+        saveCore();
+
+        if(shouldRender) renderAll();
+    }
+
+    /* 🛠️ [버그 수정 완료] 입력 필드의 값을 제대로 가져와 덮어씌우도록 정상화했습니다. */
+    function saveCurrentState() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(cur) {
+            cur.zone = document.getElementById('cur-input-zone').value;
+            cur.memo = document.getElementById('cur-input-memo').value;
+            cur.pattern = document.getElementById('cur-input-pattern').value;
+            cur.tnr = document.getElementById('cur-input-tnr').value;
+            cur.feature = document.getElementById('cur-input-feature').value;
+            saveCore();
+        }
+    }
+
+
+    function openPhotoViewer(e, src) {
+        if(e && e.stopPropagation) e.stopPropagation();
+        const modal = document.getElementById('photo-viewer-modal');
+        const img = document.getElementById('photo-viewer-img');
+        if(!modal || !img || !src) return;
+        img.src = src;
+        modal.classList.add('active');
+    }
+
+    function closePhotoViewer(e) {
+        if(e && e.stopPropagation) e.stopPropagation();
+        const modal = document.getElementById('photo-viewer-modal');
+        const img = document.getElementById('photo-viewer-img');
+        if(!modal || !img) return;
+        modal.classList.remove('active');
+        img.src = '';
+    }
+
+
+    function renderPhotoCompare(cur) {
+        const section = document.getElementById('photo-compare-section');
+        const selA = document.getElementById('photo-compare-a');
+        const selB = document.getElementById('photo-compare-b');
+        const labelA = document.getElementById('photo-compare-label-a');
+        const labelB = document.getElementById('photo-compare-label-b');
+        if(!section || !selA || !selB || !cur) return;
+        ensureCatMeta(cur);
+        const album = Array.isArray(cur.album) ? cur.album : [];
+        if(album.length < 2) {
+            section.style.display = 'none';
+            return;
+        }
+        section.style.display = 'block';
+        const options = album.map((_, idx) => `<option value="${idx}">사진 ${idx + 1}</option>`).join('');
+        selA.innerHTML = options;
+        selB.innerHTML = options;
+        const maxIndex = album.length - 1;
+        cur.photoCompare.a = Math.min(Number(cur.photoCompare.a || 0), maxIndex);
+        cur.photoCompare.b = Math.min(Number(cur.photoCompare.b || 1), maxIndex);
+        selA.value = String(cur.photoCompare.a);
+        selB.value = String(cur.photoCompare.b);
+        if(labelA && document.activeElement !== labelA) labelA.value = cur.photoCompare.labelA || '';
+        if(labelB && document.activeElement !== labelB) labelB.value = cur.photoCompare.labelB || '';
+        updatePhotoCompareView(false);
+    }
+
+    function updatePhotoCompareView(shouldSave) {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur || !cur.album) return;
+        ensureCatMeta(cur);
+        const selA = document.getElementById('photo-compare-a');
+        const selB = document.getElementById('photo-compare-b');
+        const viewA = document.getElementById('photo-compare-view-a');
+        const viewB = document.getElementById('photo-compare-view-b');
+        if(!selA || !selB || !viewA || !viewB) return;
+        const a = Number(selA.value || 0);
+        const b = Number(selB.value || 0);
+        cur.photoCompare.a = a;
+        cur.photoCompare.b = b;
+        viewA.innerHTML = cur.album[a] ? `<img src="${cur.album[a]}" onclick="openPhotoViewer(event, this.src)" alt="비교 사진 1">` : '<div class="hint-text">사진 없음</div>';
+        viewB.innerHTML = cur.album[b] ? `<img src="${cur.album[b]}" onclick="openPhotoViewer(event, this.src)" alt="비교 사진 2">` : '<div class="hint-text">사진 없음</div>';
+        if(shouldSave) saveCore();
+    }
+
+    function savePhotoCompareLabels() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) return;
+        ensureCatMeta(cur);
+        const labelA = document.getElementById('photo-compare-label-a');
+        const labelB = document.getElementById('photo-compare-label-b');
+        cur.photoCompare.labelA = labelA ? labelA.value : '';
+        cur.photoCompare.labelB = labelB ? labelB.value : '';
+        saveCore();
+    }
+
+
+    function setAsProfile(index) {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(cur && cur.album && cur.album[index]) {
+            cur.photo = cur.album[index]; saveCore(); renderAll();
+        }
+    }
+
+    function editAlbumPhoto(e, index) {
+        if(e && e.stopPropagation) e.stopPropagation();
+        triggerCompressUpload('ALBUM', index);
+    }
+
+    function deleteAlbumPhoto(e, index) {
+        if(e && e.stopPropagation) e.stopPropagation();
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(cur && cur.album) {
+            if(confirm('사진을 삭제할까요?')) {
+                cur.album.splice(index, 1);
+                cur.photo = cur.album.length > 0 ? cur.album[0] : "";
+                saveCore(); renderAll();
+            }
+        }
+    }
+
+    function addMedLog() {
+        const cur = streetCats.find(c => c.id === activeCatId); if(!cur) return;
+        const dateEl = document.getElementById('med-input-date');
+        const txtEl = document.getElementById('med-input-text');
+        const catEl = document.getElementById('med-input-category');
+        
+        const selectedDate = dateEl.value || getTodayString();
+        const text = txtEl.value.trim();
+        const category = catEl ? catEl.value : '기타';
+        if(!text) return alert('기록할 내역을 입력해 주세요!');
+
+        if(!cur.medLogs) cur.medLogs = [];
+        cur.medLogs.unshift({ date: selectedDate, text: text, category: category });
+        cur.medLogs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        saveCore(); txtEl.value = ""; medHistoryExpanded = true; renderMedLogs(cur);
+    }
+
+    function getCategoryIcon(category) {
+        const map = { '병원':'🏥', '투약':'💊', '구충':'🐛', '부상':'🤕', 'TNR':'✂️', '급식':'🍽️', '기타':'📌' };
+        return map[category] || '📌';
+    }
+
+    function toggleMedHistory() {
+        medHistoryExpanded = !medHistoryExpanded;
+        renderMedLogsByActiveCat();
+    }
+
+    function renderMedLogsByActiveCat() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(cur) renderMedLogs(cur);
+    }
+
+    function renderMedLogs(cur) {
+        const target = document.getElementById('med-logs-target');
+        const title = document.getElementById('med-history-title');
+        const toggleBtn = document.getElementById('med-history-toggle');
+        const searchEl = document.getElementById('med-search-input');
+        if(!target) return;
+        target.innerHTML = '';
+        const logs = Array.isArray(cur.medLogs) ? cur.medLogs : [];
+        if(title) title.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> 케어 히스토리 (${logs.length}건)`;
+        if(toggleBtn) toggleBtn.textContent = medHistoryExpanded ? '접기' : '펼치기';
+        target.style.display = medHistoryExpanded ? 'block' : 'none';
+        if(!medHistoryExpanded) return;
+
+        const keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        const filtered = logs.filter(l => {
+            const hay = `${l.date || ''} ${l.category || ''} ${l.text || ''}`.toLowerCase();
+            return !keyword || hay.includes(keyword);
+        });
+
+        if(filtered.length === 0) {
+            target.innerHTML = '<p style="padding:12px; text-align:center; font-size:11px; color:#bbb;">검색/기록 결과가 없습니다.</p>'; return;
+        }
+        filtered.forEach(l => {
+            const category = l.category || '기타';
+            target.innerHTML += `
+                <div class="history-item">
+                    <div>
+                        <span class="history-category-chip">${getCategoryIcon(category)} ${escapeHtml(category)}</span>
+                        <span style="color:var(--street-color); font-weight:bold; margin-right:6px;">[${escapeHtml(l.date || '')}]</span>
+                        <span>${escapeHtml(l.text || '')}</span>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function getNowDateTimeText() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    function moveCurrentCatToTrash() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) return;
+        const reason = prompt(`[${cur.name || '이름 없는 냥이'}]를 휴지통으로 이동할까요?
+
+삭제 사유를 적어두면 나중에 헷갈리지 않아요.
+예: 중복등록, 다른 밥자리 이동, 구조/입양, 기록정리`, cur.deleteReason || '');
+        if(reason === null) return;
+        if(!confirm(`[${cur.name || '이름 없는 냥이'}]를 휴지통으로 이동할까요?
+
+휴지통에서 복구할 수 있고, 바로 영구삭제되지는 않습니다.`)) return;
+        cur.isDeleted = true;
+        cur.deletedAt = getNowDateTimeText();
+        cur.deleteReason = reason.trim();
+        closeRainbowModal();
+        saveCore();
+        const next = getSortedStreetCats().find(c => !c.isDeleted && !c.isRainbow) || getSortedStreetCats().find(c => !c.isDeleted);
+        activeCatId = next ? next.id : null;
+        renderAll();
+        renderTrashTab();
+        switchMainTab('trash');
+        alert('🗑️ 휴지통으로 이동했어요. 필요하면 휴지통 탭에서 복구할 수 있어요.');
+    }
+
+    function restoreTrashCat(event, id) {
+        if(event && event.stopPropagation) event.stopPropagation();
+        const cat = streetCats.find(c => c.id === id);
+        if(!cat) return;
+        if(confirm(`[${cat.name || '이름 없는 냥이'}]를 명단으로 복구할까요?`)) {
+            cat.isDeleted = false;
+            cat.deletedAt = '';
+            cat.deleteReason = '';
+            saveCore();
+            activeCatId = id;
+            renderAll();
+            switchMainTab(cat.isRainbow ? 'rainbow' : 'care');
+        }
+    }
+
+    function permanentDeleteTrashCat(event, id) {
+        if(event && event.stopPropagation) event.stopPropagation();
+        const cat = streetCats.find(c => c.id === id);
+        if(!cat) return;
+        const name = cat.name || '이름 없는 냥이';
+        if(!confirm(`[${name}] 기록을 완전히 삭제할까요?
+
+사진, 가족관계, 케어 히스토리까지 모두 사라지고 복구할 수 없습니다.`)) return;
+        if(!confirm('정말 영구삭제할까요? 이 작업은 되돌릴 수 없습니다.')) return;
+        streetCats = streetCats.filter(c => c.id !== id);
+        if(activeCatId === id) {
+            const next = getSortedStreetCats().find(c => !c.isDeleted && !c.isRainbow) || getSortedStreetCats().find(c => !c.isDeleted);
+            activeCatId = next ? next.id : null;
+        }
+        saveCore();
+        renderAll();
+        renderTrashTab();
+    }
+
+    function deleteCat() {
+        moveCurrentCatToTrash();
+    }
+
+    function saveCore() {
+        return debouncedSafeSetItem(STORAGE_KEYS.streetCats, JSON.stringify(streetCats));
+    }
+
+    function getAllAttendanceExtraData() {
+        if(attendanceExtraCache && typeof attendanceExtraCache === 'object') {
+            return attendanceExtraCache;
+        }
+        try {
+            attendanceExtraCache = JSON.parse(safeGetItem('attendance_extra_data') || '{}') || {};
+            return attendanceExtraCache;
+        } catch(e) {
+            attendanceExtraCache = {};
+            return attendanceExtraCache;
+        }
+    }
+
+    function saveAllAttendanceExtraData(data) {
+        attendanceExtraCache = data || {};
+        safeSetItem('attendance_extra_data', JSON.stringify(attendanceExtraCache));
+    }
+
+    function getAttendanceExtra(dateKey) {
+        const data = getAllAttendanceExtraData();
+
+        if(!data[dateKey]) {
+            data[dateKey] = { note: '', photos: [] };
+        }
+
+        if(!Array.isArray(data[dateKey].photos)) {
+            data[dateKey].photos = [];
+        }
+
+        if(typeof data[dateKey].note !== 'string') {
+            data[dateKey].note = '';
+        }
+
+        return data[dateKey];
+    }
+
+    function saveAttendanceExtra(dateKey, obj) {
+        const data = getAllAttendanceExtraData();
+        data[dateKey] = obj || { note: '', photos: [] };
+        saveAllAttendanceExtraData(data);
+    }
+
+    function saveAttendanceNote() {
+        const input = document.getElementById('attendance-note-input');
+        const extra = getAttendanceExtra(selectedAllAttendanceDate);
+
+        extra.note = input ? input.value : '';
+
+        // 중요: 입력 중에는 달력/선택영역을 다시 그리지 않습니다.
+        // 기존에는 renderAllAttendanceCalendar()가 매 글자마다 실행되어 textarea가 재생성되고,
+        // 모바일에서 글쓰기 끊김·커서 튐·새로고침처럼 보이는 문제가 생겼습니다.
+        saveAttendanceExtra(selectedAllAttendanceDate, extra);
+    }
+
+    async function uploadAttendancePhotos(dateKey) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+
+        input.onchange = async (e) => {
+            const files = Array.from(e.target.files || []);
+            if(files.length === 0) return;
+
+            const extra = getAttendanceExtra(dateKey);
+            if(!Array.isArray(extra.photos)) extra.photos = [];
+
+            for(const file of files) {
+                if(extra.photos.length >= MAX_ATTENDANCE_PHOTOS) {
+                    alert(`확인용 사진은 날짜별 최대 ${MAX_ATTENDANCE_PHOTOS}장까지 저장할 수 있어요.`);
+                    break;
+                }
+
+                const compressedBase64 = await compressImageFile(file, 1200, 0.84);
+                extra.photos.push(compressedBase64);
+            }
+
+            saveAttendanceExtra(dateKey, extra);
+            renderAllAttendanceCalendar();
+        };
+
+        input.click();
+    }
+
+    function deleteAttendancePhoto(e, dateKey, index) {
+        if(e && e.stopPropagation) e.stopPropagation();
+
+        const extra = getAttendanceExtra(dateKey);
+        if(!Array.isArray(extra.photos)) return;
+
+        if(confirm('이 날짜 확인용 사진을 삭제할까요?')) {
+            extra.photos.splice(index, 1);
+            saveAttendanceExtra(dateKey, extra);
+            renderAllAttendanceCalendar();
+        }
+    }
+
+
+    async function exportStreetData() {
+        const nowText = new Date().toLocaleString('ko-KR');
+        safeSetItem('last_backup_at', nowText, { silent: true });
+
+        const rawPayload = {
+            streetCats: streetCats,
+            cloudGarden: getCloudGardenData(),
+            attendanceExtra: getAllAttendanceExtraData(),
+            mainMemo: document.getElementById('main-memo') ? document.getElementById('main-memo').value : '',
+            backupVersion: 'care-garden-photo-zip-optimized-v4',
+            backupAt: nowText,
+            note: '사진은 ZIP 안 photos 폴더에 압축 저장됩니다. data.json만 따로 복원하지 말고 ZIP 파일 원본을 그대로 복원하세요.'
+        };
+
+        try {
+            if(window.JSZip) {
+                const zip = new JSZip();
+                const optimized = await buildOptimizedZipBackupPayload(rawPayload, zip);
+                zip.file('data.json', JSON.stringify(optimized.payload, null, 2));
+                zip.file('꼭읽어주세요.txt', `이 파일은 길냥이 케어 센터 사진 포함 전체백업입니다.
+
+백업 일시: ${nowText}
+사진 개수: ${optimized.photoCount}개
+저장 방식: 사진을 ZIP 안 photos 폴더에 따로 압축 저장해서 기존 base64 통째 백업보다 용량을 줄였습니다.
+
+복원할 때는 이 ZIP 파일을 그대로 선택하세요.
+압축을 풀어서 data.json만 복원하면 사진이 빠질 수 있으니 ZIP 원본을 보관해 주세요.`);
+                const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+                downloadBackupBlob(blob, `길냥이_케어_작은구름정원_사진압축포함_전체백업_${getBackupDateStamp()}.zip`);
+                alert(`사진 압축 포함 전체백업 ZIP 저장 완료!\n사진 ${optimized.photoCount}개가 ZIP 안 photos 폴더에 포함됐어요.\n\n※ 복원할 때는 ZIP 파일 그대로 선택해야 사진까지 살아나요.`);
+                return;
+            }
+        } catch(err) {
+            console.warn('최적화 ZIP 백업 실패, 사진 포함 JSON 백업으로 전환:', err);
+        }
+
+        const fallbackPayload = await buildJsonFallbackPayload(rawPayload);
+        const photoCount = countBackupPhotos(fallbackPayload);
+        const blob = new Blob([JSON.stringify(fallbackPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+        downloadBackupBlob(blob, `길냥이_케어_작은구름정원_사진포함_JSON백업_${getBackupDateStamp()}.json`);
+        alert(`ZIP 생성이 안 되어 JSON으로 저장했어요.\n현재 사진 ${photoCount}개가 data 안에 포함돼 있으면 같이 복원됩니다.\n다만 JSON 방식은 ZIP보다 용량이 커질 수 있어요.`);
+    }
+
+    async function buildOptimizedZipBackupPayload(rawPayload, zip) {
+        const payload = JSON.parse(JSON.stringify(rawPayload));
+        const photoMap = new Map();
+        let photoIndex = 0;
+
+        async function replacePhotos(value) {
+            if(!value) return value;
+
+            if(typeof value === 'string') {
+                if(value.startsWith('data:image/')) {
+                    if(photoMap.has(value)) return photoMap.get(value).refObj;
+
+                    const optimizedDataUrl = await optimizeBackupPhotoDataUrl(value, 1400, 0.85);
+                    const binary = dataUrlToUint8Array(optimizedDataUrl);
+                    const mime = getDataUrlMime(optimizedDataUrl) || 'image/jpeg';
+                    const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+                    photoIndex += 1;
+                    const filename = `photos/photo_${String(photoIndex).padStart(4, '0')}.${ext}`;
+                    zip.file(filename, binary, { binary: true });
+
+                    const refObj = { __photo_ref: filename, mime: mime };
+                    photoMap.set(value, { refObj, optimizedDataUrl });
+                    return refObj;
+                }
+                return value;
+            }
+
+            if(Array.isArray(value)) {
+                for(let i = 0; i < value.length; i++) {
+                    value[i] = await replacePhotos(value[i]);
+                }
+                return value;
+            }
+
+            if(typeof value === 'object') {
+                for(const key of Object.keys(value)) {
+                    value[key] = await replacePhotos(value[key]);
+                }
+                return value;
+            }
+
+            return value;
+        }
+
+        await replacePhotos(payload);
+        return { payload, photoCount: photoMap.size };
+    }
+
+    async function buildJsonFallbackPayload(rawPayload) {
+        const payload = JSON.parse(JSON.stringify(rawPayload));
+        const photoMap = new Map();
+
+        async function replacePhotos(value) {
+            if(!value) return value;
+            if(typeof value === 'string') {
+                if(value.startsWith('data:image/')) {
+                    if(photoMap.has(value)) return photoMap.get(value);
+                    const optimized = await optimizeBackupPhotoDataUrl(value, 1400, 0.85);
+                    photoMap.set(value, optimized);
+                    return optimized;
+                }
+                return value;
+            }
+            if(Array.isArray(value)) {
+                for(let i = 0; i < value.length; i++) value[i] = await replacePhotos(value[i]);
+                return value;
+            }
+            if(typeof value === 'object') {
+                for(const key of Object.keys(value)) value[key] = await replacePhotos(value[key]);
+                return value;
+            }
+            return value;
+        }
+
+        await replacePhotos(payload);
+        payload.backupVersion = 'care-garden-photo-json-optimized-v4';
+        payload.note = 'ZIP 생성 실패로 사진이 data.json 안에 base64 형태로 저장된 백업입니다.';
+        return payload;
+    }
+
+    function optimizeBackupPhotoDataUrl(dataUrl, maxSideLimit = 1400, quality = 0.85) {
+        return new Promise((resolve) => {
+            try {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        let width = img.width;
+                        let height = img.height;
+                        const maxSide = Math.max(width, height);
+                        if(maxSide > maxSideLimit) {
+                            const ratio = maxSideLimit / maxSide;
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    } catch(e) {
+                        console.warn('백업 사진 압축 실패:', e);
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            } catch(e) {
+                resolve(dataUrl);
+            }
+        });
+    }
+
+    function getDataUrlMime(dataUrl) {
+        const match = /^data:([^;]+);base64,/.exec(dataUrl || '');
+        return match ? match[1] : '';
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+        const base64 = (dataUrl || '').split(',')[1] || '';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+    }
+
+    async function hydrateBackupPhotosFromZip(parsed, zip) {
+        async function revive(value) {
+            if(!value) return value;
+            if(Array.isArray(value)) {
+                for(let i = 0; i < value.length; i++) value[i] = await revive(value[i]);
+                return value;
+            }
+            if(typeof value === 'object') {
+                if(value.__photo_ref) {
+                    const photoFile = zip.file(value.__photo_ref);
+                    if(!photoFile) return '';
+                    const base64 = await photoFile.async('base64');
+                    const mime = value.mime || 'image/jpeg';
+                    return `data:${mime};base64,${base64}`;
+                }
+                for(const key of Object.keys(value)) value[key] = await revive(value[key]);
+                return value;
+            }
+            return value;
+        }
+
+        return await revive(parsed);
+    }
+
+    function countBackupPhotos(obj) {
+        let count = 0;
+        const seen = new Set();
+        const walk = (value) => {
+            if(!value) return;
+            if(typeof value === 'string') {
+                if(value.startsWith('data:image/') && !seen.has(value)) {
+                    seen.add(value);
+                    count += 1;
+                }
+                return;
+            }
+            if(Array.isArray(value)) {
+                value.forEach(walk);
+                return;
+            }
+            if(typeof value === 'object') {
+                if(value.__photo_ref && !seen.has(value.__photo_ref)) {
+                    seen.add(value.__photo_ref);
+                    count += 1;
+                    return;
+                }
+                Object.values(value).forEach(walk);
+            }
+        };
+        walk(obj);
+        return count;
+    }
+
+    function getBackupDateStamp() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    function downloadBackupBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const dl = document.createElement('a');
+        dl.href = url;
+        dl.download = filename;
+        document.body.appendChild(dl);
+        dl.click();
+        document.body.removeChild(dl);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function triggerImportStreet() {
+        const input = document.getElementById('street-import-file');
+        if(input) input.click();
+    }
+
+    async function importStreetData(event) {
+        const file = event.target.files[0];
+        if(!file) return;
+
+        try {
+            let parsed = null;
+            const lowerName = (file.name || '').toLowerCase();
+
+            if(lowerName.endsWith('.zip')) {
+                if(!window.JSZip) throw new Error('ZIP 복원 기능을 불러오지 못했습니다. 인터넷 연결 후 다시 열어 주세요.');
+                const zip = await JSZip.loadAsync(file);
+                const dataFile = zip.file('data.json');
+                if(!dataFile) throw new Error('ZIP 안에 data.json 파일이 없습니다.');
+                parsed = JSON.parse(await dataFile.async('string'));
+                parsed = await hydrateBackupPhotosFromZip(parsed, zip);
+            } else {
+                parsed = JSON.parse(await file.text());
+            }
+
+            if(!(parsed && (parsed.streetCats || parsed.cloudGarden || parsed.attendanceExtra))) {
+                alert('복원할 데이터가 없습니다.');
+                return;
+            }
+
+            const photoCount = countBackupPhotos(parsed);
+            if(confirm(`데이터를 불러오시겠습니까? 현재 기록은 덮어씌워집니다.\n\n확인된 사진 데이터: ${photoCount}개`)) {
+                if(parsed.streetCats) {
+                    streetCats = Array.isArray(parsed.streetCats) ? parsed.streetCats : [];
+                    safeSetItem(STORAGE_KEYS.streetCats, JSON.stringify(streetCats));
+                    activeCatId = streetCats.length > 0 ? streetCats[0].id : null;
+                }
+                if(typeof parsed.mainMemo === 'string') {
+                    const memoEl = document.getElementById('main-memo');
+                    if(memoEl) memoEl.value = parsed.mainMemo;
+                    safeSetItem(STORAGE_KEYS.mainMemo, parsed.mainMemo, { silent: true });
+                }
+                if(parsed.cloudGarden) saveCloudGardenData(parsed.cloudGarden);
+                if(parsed.attendanceExtra) saveAllAttendanceExtraData(parsed.attendanceExtra);
+
+                renderAll();
+                renderGarden();
+                alert(`🐾☁️ 사진 포함 통합 복원이 완료되었습니다!\n복원 데이터 안 사진: ${photoCount}개`);
+            }
+        } catch(err) {
+            console.warn('복원 실패:', err);
+            alert('복원 실패: ZIP/JSON 파일이 올바르지 않거나 손상됐습니다.');
+        } finally {
+            event.target.value = '';
+        }
+    }
+
+
+
+    function openCareHistoryModal() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) {
+            alert('먼저 고양이를 선택해 주세요.');
+            return;
+        }
+        normalizeCat(cur);
+        const nameEl = document.getElementById('care-history-cat-name');
+        if(nameEl) nameEl.innerText = cur.name || '냥이';
+        const dateEl = document.getElementById('med-input-date');
+        if(dateEl) dateEl.value = globalDateInput.value || getTodayString();
+        const modal = document.getElementById('care-history-modal');
+        if(modal) modal.classList.add('active');
+        renderMedLogs(cur);
+    }
+
+    function closeCareHistoryModal(event) {
+        if(event) event.stopPropagation();
+        const modal = document.getElementById('care-history-modal');
+        if(modal) modal.classList.remove('active');
+    }
+
+    function openFamilyModal() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) { alert('먼저 고양이를 선택해 주세요.'); return; }
+        ensureCatMeta(cur);
+        const modal = document.getElementById('family-modal');
+        if(!modal) return;
+        document.getElementById('family-cat-name').innerText = cur.name || '냥이';
+        document.getElementById('family-mother').value = cur.family.mother || '';
+        document.getElementById('family-father').value = cur.family.father || '';
+        document.getElementById('family-children').value = cur.family.children || '';
+        document.getElementById('family-siblings').value = cur.family.siblings || '';
+        document.getElementById('family-note').value = cur.family.note || '';
+        renderFamilySummary(cur);
+        modal.classList.add('active');
+    }
+
+    function closeFamilyModal(event) {
+        if(event) event.stopPropagation();
+        const modal = document.getElementById('family-modal');
+        if(modal) modal.classList.remove('active');
+    }
+
+    function saveFamilyInfo() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) return;
+        ensureCatMeta(cur);
+        cur.family.mother = (document.getElementById('family-mother')?.value || '').trim();
+        cur.family.father = (document.getElementById('family-father')?.value || '').trim();
+        cur.family.children = (document.getElementById('family-children')?.value || '').trim();
+        cur.family.siblings = (document.getElementById('family-siblings')?.value || '').trim();
+        cur.family.note = (document.getElementById('family-note')?.value || '').trim();
+        saveCore();
+        renderFamilySummary(cur);
+    }
+
+    function renderFamilySummary(cat) {
+        const box = document.getElementById('family-summary-box');
+        if(!box || !cat) return;
+        ensureCatMeta(cat);
+        const f = cat.family || {};
+        const lines = [];
+        if(f.mother) lines.push(`엄마: ${f.mother}`);
+        if(f.father) lines.push(`아빠: ${f.father}`);
+        if(f.children) lines.push(`자식: ${f.children}`);
+        if(f.siblings) lines.push(`형제/남매: ${f.siblings}`);
+        if(f.note) lines.push(`메모: ${f.note}`);
+        box.textContent = lines.length ? lines.join('\n') : '아직 가족관계 기록이 없습니다.';
+    }
+
+
+    function calculateBackupStats() {
+        const attendanceExtra = getAllAttendanceExtraData();
+        const cloudGarden = getCloudGardenData();
+        let albumPhotos = 0;
+        let profilePhotos = 0;
+        let medLogCount = 0;
+        let attendancePhotoCount = 0;
+        let attendanceDateCount = 0;
+        let cloudPhotoCount = 0;
+
+        streetCats.forEach(cat => {
+            ensureCatMeta(cat);
+            if(cat.photo) profilePhotos += 1;
+            if(Array.isArray(cat.album)) albumPhotos += cat.album.length;
+            if(Array.isArray(cat.medLogs)) medLogCount += cat.medLogs.length;
+        });
+
+        Object.values(attendanceExtra || {}).forEach(extra => {
+            if(extra && ((extra.note && String(extra.note).trim()) || (Array.isArray(extra.photos) && extra.photos.length))) {
+                attendanceDateCount += 1;
+            }
+            if(extra && Array.isArray(extra.photos)) attendancePhotoCount += extra.photos.length;
+        });
+
+        if(cloudGarden && Array.isArray(cloudGarden.profiles)) {
+            cloudGarden.profiles.forEach(p => {
+                if(p.photo) cloudPhotoCount += 1;
+                if(Array.isArray(p.album)) cloudPhotoCount += p.album.length;
+            });
+        }
+
+        const payload = { streetCats: streetCats, cloudGarden: cloudGarden, attendanceExtra: attendanceExtra, backupVersion: 'care-garden-v2' };
+        const jsonText = JSON.stringify(payload);
+        const sizeMb = (new Blob([jsonText]).size / 1024 / 1024).toFixed(2);
+        const liveCount = streetCats.filter(c => !c.isRainbow && !c.isDeleted).length;
+        const rainbowCount = streetCats.filter(c => !!c.isRainbow && !c.isDeleted).length;
+        const trashCount = streetCats.filter(c => !!c.isDeleted).length;
+
+        return {
+            totalCats: streetCats.length,
+            liveCount,
+            rainbowCount,
+            trashCount,
+            profilePhotos,
+            albumPhotos,
+            attendancePhotoCount,
+            cloudPhotoCount,
+            medLogCount,
+            attendanceDateCount,
+            sizeMb
+        };
+    }
+
+    function showBackupDataCheck() {
+        const s = calculateBackupStats();
+        const lastBackup = safeGetItem('last_backup_at') || '아직 기록 없음';
+        const message =
+`백업 전 데이터 점검
+
+` +
+`🐾 전체 고양이: ${s.totalCats}마리
+` +
+`   - 케어 명단: ${s.liveCount}마리
+` +
+`   - 무지개다리: ${s.rainbowCount}마리
+` +
+`   - 휴지통: ${s.trashCount || 0}마리
+
+` +
+`📸 사진 수
+` +
+`   - 대표사진: ${s.profilePhotos}장
+` +
+`   - 고양이 사진첩: ${s.albumPhotos}장
+` +
+`   - 밥자리 확인사진: ${s.attendancePhotoCount}장
+` +
+`   - 작은구름정원 사진: ${s.cloudPhotoCount}장
+
+` +
+`📋 케어 히스토리: ${s.medLogCount}건
+` +
+`📅 밥자리 메모/사진 기록 날짜: ${s.attendanceDateCount}일
+` +
+`💾 예상 백업 크기: 약 ${s.sizeMb}MB
+` +
+`🛡️ 마지막 백업: ${lastBackup}
+
+` +
+`점검 후 백업 버튼을 누르면 기본적으로 사진 포함 ZIP 파일로 저장됩니다.
+ZIP 생성이 실패할 때만 예비 방식으로 사진 포함 JSON 파일이 저장될 수 있어요.
+복원할 때는 가능하면 ZIP 파일 원본을 그대로 선택해야 사진까지 같이 살아납니다.`;
+        alert(message);
+    }
+
+    function renderRainbowTab() {
+        const grid = document.getElementById('rainbow-grid-target');
+        const summary = document.getElementById('rainbow-tab-summary');
+        if(!grid) return;
+        const rainbowCats = getSortedStreetCats().filter(cat => !!cat.isRainbow && !cat.isDeleted);
+        if(summary) summary.textContent = `무지개다리 기록 ${rainbowCats.length}마리 · 기존 상세기록/사진/가족관계/케어히스토리와 그대로 연동됩니다.`;
+        if(rainbowCats.length === 0) {
+            grid.innerHTML = '<div class="rainbow-empty" style="grid-column:1/-1;">아직 무지개다리 탭에 기록된 친구가 없습니다.</div>';
+            return;
+        }
+        grid.innerHTML = rainbowCats.map(cat => {
+            ensureCatMeta(cat);
+            const imgHtml = cat.photo ? `<img src="${cat.photo}">` : '🐈';
+            const passedText = cat.rainbowDate ? cat.rainbowDate : '날짜 미기록';
+            return `
+                <div class="street-item rainbow" onclick="selectRainbowCat(${cat.id})">
+                    <div class="street-circle">${imgHtml}</div>
+                    <div style="font-size:11px; margin-top:6px; font-weight:700; text-align:center; width:66px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#777;">🌈 ${escapeHtml(cat.name || '이름 없음')}</div>
+                    <div class="cat-last-seen" style="color:#8a7ca8;">${passedText}</div>
+                    <button class="rainbow-restore-btn" type="button" onclick="restoreRainbowCat(event, ${cat.id})">명단 복귀</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function selectRainbowCat(id) {
+        activeCatId = id;
+        switchMainTab('care');
+        renderAll();
+        setTimeout(() => {
+            const detail = document.getElementById('detail-section');
+            if(detail && detail.scrollIntoView) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+    }
+
+    function restoreRainbowCat(event, id) {
+        if(event && event.stopPropagation) event.stopPropagation();
+        const cat = streetCats.find(c => c.id === id);
+        if(!cat) return;
+        if(confirm(`[${cat.name || '이름 없는 냥이'}]를 케어 명단으로 다시 옮길까요?`)) {
+            cat.isRainbow = false;
+            saveCore();
+            activeCatId = id;
+            renderAll();
+            switchMainTab('care');
+        }
+    }
+
+
+    function renderTrashTab() {
+        const grid = document.getElementById('trash-grid-target');
+        const summary = document.getElementById('trash-tab-summary');
+        if(!grid) return;
+        const deletedCats = getSortedStreetCats().filter(cat => !!cat.isDeleted);
+        if(summary) summary.textContent = `휴지통 ${deletedCats.length}마리 · 복구하거나 필요할 때만 영구삭제할 수 있어요.`;
+        if(deletedCats.length === 0) {
+            grid.innerHTML = '<div class="rainbow-empty" style="grid-column:1/-1;">휴지통이 비어 있습니다.</div>';
+            return;
+        }
+        grid.innerHTML = deletedCats.map(cat => {
+            ensureCatMeta(cat);
+            const imgHtml = cat.photo ? `<img src="${cat.photo}">` : '🐈';
+            const deletedAt = cat.deletedAt ? escapeHtml(cat.deletedAt) : '삭제일 미기록';
+            const reason = cat.deleteReason ? escapeHtml(cat.deleteReason) : '사유 미기록';
+            return `
+                <div class="street-item" style="opacity:0.86;" onclick="selectTrashCat(${cat.id})">
+                    <div class="street-circle" style="filter:grayscale(0.4);">${imgHtml}</div>
+                    <div style="font-size:11px; margin-top:6px; font-weight:700; text-align:center; width:66px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#777;">🗑️ ${escapeHtml(cat.name || '이름 없음')}</div>
+                    <div class="cat-last-seen" style="color:#999;">${deletedAt}</div>
+                    <div class="cat-last-seen" style="color:#999; max-width:80px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${reason}</div>
+                    <button class="rainbow-restore-btn" type="button" onclick="restoreTrashCat(event, ${cat.id})">복구</button>
+                    <button class="rainbow-restore-btn" type="button" style="color:#ff6b6b;" onclick="permanentDeleteTrashCat(event, ${cat.id})">영구삭제</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function selectTrashCat(id) {
+        const cat = streetCats.find(c => c.id === id);
+        if(!cat) return;
+        alert(`[${cat.name || '이름 없는 냥이'}]
+
+삭제일: ${cat.deletedAt || '미기록'}
+사유: ${cat.deleteReason || '미기록'}
+
+휴지통의 아이는 먼저 복구해야 상세기록을 수정할 수 있어요.`);
+    }
+
+    function switchMainTab(tabName) {
+        const carePanel = document.getElementById('tab-care');
+        const rainbowPanel = document.getElementById('tab-rainbow');
+        const trashPanel = document.getElementById('tab-trash');
+        const gardenPanel = document.getElementById('tab-garden');
+        const careBtn = document.getElementById('tab-btn-care');
+        const rainbowBtn = document.getElementById('tab-btn-rainbow');
+        const trashBtn = document.getElementById('tab-btn-trash');
+        const gardenBtn = document.getElementById('tab-btn-garden');
+        if(!carePanel || !gardenPanel || !rainbowPanel || !trashPanel) return;
+
+        carePanel.classList.toggle('active', tabName === 'care');
+        rainbowPanel.classList.toggle('active', tabName === 'rainbow');
+        trashPanel.classList.toggle('active', tabName === 'trash');
+        gardenPanel.classList.toggle('active', tabName === 'garden');
+        if(careBtn) careBtn.classList.toggle('active', tabName === 'care');
+        if(rainbowBtn) rainbowBtn.classList.toggle('active', tabName === 'rainbow');
+        if(trashBtn) trashBtn.classList.toggle('active', tabName === 'trash');
+        if(gardenBtn) gardenBtn.classList.toggle('active', tabName === 'garden');
+        if(tabName === 'garden') renderGarden();
+        if(tabName === 'rainbow') renderRainbowTab();
+        if(tabName === 'trash') renderTrashTab();
+    }
+
+    function openRainbowFromCard(event, id) {
+        if(event && event.stopPropagation) event.stopPropagation();
+        activeCatId = id;
+        renderAll();
+        openRainbowModal();
+    }
+
+    function openRainbowModal() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) return;
+        const dateEl = document.getElementById('rainbow-date');
+        const memoEl = document.getElementById('rainbow-memo');
+        if(dateEl) dateEl.value = cur.rainbowDate || '';
+        if(memoEl) memoEl.value = cur.rainbowMemo || '';
+        const modal = document.getElementById('rainbow-modal');
+        if(modal) modal.classList.add('active');
+    }
+
+    function closeRainbowModal() {
+        const modal = document.getElementById('rainbow-modal');
+        if(modal) modal.classList.remove('active');
+    }
+
+    function saveRainbowInfo(shouldRender = false) {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) return;
+        const dateEl = document.getElementById('rainbow-date');
+        const memoEl = document.getElementById('rainbow-memo');
+        cur.rainbowDate = dateEl ? dateEl.value : '';
+        cur.rainbowMemo = memoEl ? memoEl.value : '';
+        // 날짜를 눌렀다는 이유만으로 무지개다리 상태가 되지 않게 함
+        saveCore();
+        if(shouldRender) renderAll();
+    }
+
+    function markRainbowBridge() {
+        const cur = streetCats.find(c => c.id === activeCatId);
+        if(!cur) return;
+        saveRainbowInfo(false);
+        const dateText = cur.rainbowDate ? `\n기록 날짜: ${cur.rainbowDate}` : '';
+        if(confirm(`[${cur.name}] 아이를 무지개다리 기록으로 남길까요?${dateText}`)) {
+            cur.isRainbow = true;
+            cur.isDeleted = false;
+            cur.deletedAt = '';
+            cur.deleteReason = '';
+            saveCore();
+            closeRainbowModal();
+            renderAll();
+            switchMainTab('rainbow');
+            alert('🌈 아이의 기록을 무지개다리 탭에 조용히 보관했어요.');
+        }
+    }
+
+    let editingCloudCatId = null;
+    let tempCloudPhoto = '';
+
+    function getCloudGardenData() {
+        try {
+            if(cloudGardenCache && typeof cloudGardenCache === 'object') {
+                if(!cloudGardenCache.profiles) cloudGardenCache.profiles = [];
+                return cloudGardenCache;
+            }
+
+            const data = safeGetItem(STORAGE_KEYS.cloudGarden);
+            const parsed = data ? JSON.parse(data) : { profiles: [] };
+            if(!parsed.profiles) parsed.profiles = [];
+            if(parsed.notes && parsed.notes.length && parsed.profiles.length === 0) {
+                parsed.profiles = parsed.notes.map(n => ({
+                    id: n.id || Date.now(),
+                    name: n.title || '이름 없는 구름',
+                    metDate: '',
+                    passedDate: n.date || '',
+                    location: '',
+                    memo: n.memo || '',
+                    photo: '',
+                    diary: [{ date: n.date || '', text: n.memo || '' }],
+                    album: []
+                }));
+            }
+            cloudGardenCache = parsed;
+            return cloudGardenCache;
+        } catch(e) {
+            cloudGardenCache = { profiles: [] };
+            return cloudGardenCache;
+        }
+    }
+
+    function saveCloudGardenData(data) {
+        if(!data) data = { profiles: [] };
+        if(!data.profiles) data.profiles = [];
+        cloudGardenCache = data;
+        debouncedSafeSetItem(STORAGE_KEYS.cloudGarden, JSON.stringify(cloudGardenCache));
+    }
+
+    function initGarden() {
+        renderGarden();
+    }
+
+    function renderGarden() {
+        const data = getCloudGardenData();
+        const grid = document.getElementById('cloud-cat-grid');
+        if(!grid) return;
+
+        if(!data.profiles.length) {
+            grid.innerHTML = '<div class="cloud-empty">아직 정원에 등록된 아이가 없어요.<br>위의 하트 버튼을 눌러 첫 번째 구름 친구를 추가해 주세요.</div>';
+            return;
+        }
+
+        grid.innerHTML = data.profiles.map(cat => {
+            const avatar = cat.photo ? `<img src="${cat.photo}" alt="${escapeHtml(cat.name || '')}">` : '🐱';
+            const metText = cat.metDate ? `만난 날 ${cat.metDate}` : '태어난 날/만난 날 미입력';
+            const passedText = cat.passedDate ? `사망 날짜 ${cat.passedDate}` : '사망 날짜 미입력';
+            const dplus = getPassedDday(cat.passedDate);
+            const diaryCount = cat.diary ? cat.diary.length : 0;
+            const albumCount = cat.album ? cat.album.length : 0;
+            return `
+                <div class="cloud-cat-card">
+                    <button type="button" class="cloud-card-del" onclick="deleteCloudCat(${cat.id})">×</button>
+                    <div class="cloud-avatar">${avatar}</div>
+                    <div class="cloud-name">${escapeHtml(cat.name || '이름 없음')}</div>
+                    <div class="cloud-info">${metText}<br>${passedText}</div>
+                    <div class="cloud-dplus">${dplus}</div>
+                    <button type="button" class="cloud-main-action" onclick="showCloudLocation(${cat.id})">이장 위치 보기</button>
+                    <div class="cloud-card-actions">
+                        <button type="button" class="cloud-mini-btn" onclick="openCloudCatForm(${cat.id})">수정</button>
+                        <button type="button" class="cloud-mini-btn" onclick="openCloudDiary(${cat.id})">일기 ${diaryCount}</button>
+                        <button type="button" class="cloud-mini-btn" onclick="openCloudAlbum(${cat.id})">앨범 ${albumCount}</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function getPassedDday(passedDate) {
+        if(!passedDate) return '별이 된 날 미입력';
+        const start = new Date(passedDate + 'T00:00:00');
+        const todayStr = new Date().toISOString().substring(0, 10);
+        const today = new Date(todayStr + 'T00:00:00');
+        const diff = Math.floor((today - start) / 86400000);
+        if(Number.isNaN(diff)) return '별이 된 날 미입력';
+        return `별이 된 지 +${diff}일`;
+    }
+
+    function openCloudCatForm(id = null) {
+        const data = getCloudGardenData();
+        const modal = document.getElementById('cloud-cat-modal');
+        const title = document.getElementById('cloud-modal-title');
+        const preview = document.getElementById('cloud-photo-preview');
+        editingCloudCatId = id;
+        tempCloudPhoto = '';
+
+        const cat = id ? data.profiles.find(c => c.id === id) : null;
+        if(title) title.innerText = cat ? '☁️ 작은구름 친구 수정' : '☁️ 작은구름 친구 등록';
+        document.getElementById('cloud-name').value = cat ? (cat.name || '') : '';
+        document.getElementById('cloud-met-date').value = cat ? (cat.metDate || '') : '';
+        document.getElementById('cloud-passed-date').value = cat ? (cat.passedDate || '') : '';
+        document.getElementById('cloud-location').value = cat ? (cat.location || '') : '';
+        document.getElementById('cloud-memo').value = cat ? (cat.memo || '') : '';
+        if(preview) preview.innerHTML = cat && cat.photo ? `<img src="${cat.photo}">` : '🐱';
+        if(modal) modal.classList.add('active');
+    }
+
+    function closeCloudCatForm() {
+        const modal = document.getElementById('cloud-cat-modal');
+        if(modal) modal.classList.remove('active');
+        editingCloudCatId = null;
+        tempCloudPhoto = '';
+    }
+
+    async function triggerCloudProfilePhoto() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if(!file) return;
+            tempCloudPhoto = await compressImageFile(file, 1200, 0.86);
+            const preview = document.getElementById('cloud-photo-preview');
+            if(preview) preview.innerHTML = `<img src="${tempCloudPhoto}">`;
+        };
+        input.click();
+    }
+
+    function saveCloudCat() {
+        const data = getCloudGardenData();
+        const name = document.getElementById('cloud-name').value.trim();
+        if(!name) return alert('이름을 입력해 주세요.');
+        const payload = {
+            name,
+            metDate: document.getElementById('cloud-met-date').value,
+            passedDate: document.getElementById('cloud-passed-date').value,
+            location: document.getElementById('cloud-location').value.trim(),
+            memo: document.getElementById('cloud-memo').value.trim()
+        };
+
+        if(editingCloudCatId) {
+            const cat = data.profiles.find(c => c.id === editingCloudCatId);
+            if(cat) {
+                Object.assign(cat, payload);
+                if(tempCloudPhoto) cat.photo = tempCloudPhoto;
+                if(!cat.diary) cat.diary = [];
+                if(!cat.album) cat.album = [];
+            }
+        } else {
+            data.profiles.unshift({
+                id: Date.now(),
+                ...payload,
+                photo: tempCloudPhoto || '',
+                diary: [],
+                album: []
+            });
+        }
+        saveCloudGardenData(data);
+        closeCloudCatForm();
+        renderGarden();
+    }
+
+    function deleteCloudCat(id) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === id);
+        if(!cat) return;
+        if(!confirm(`[${cat.name}] 아이의 구름정원 기록을 삭제할까요?`)) return;
+        data.profiles = data.profiles.filter(c => c.id !== id);
+        saveCloudGardenData(data);
+        renderGarden();
+    }
+
+    function showCloudLocation(id) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === id);
+        if(!cat) return;
+        alert(cat.location ? cat.location : '이장 위치/기억할 장소가 아직 입력되지 않았어요.');
+    }
+
+    function addCloudDiary(id) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === id);
+        if(!cat) return;
+        const text = prompt(`${cat.name}에게 남길 일기를 적어주세요.`);
+        if(text === null || !text.trim()) return;
+        if(!cat.diary) cat.diary = [];
+        cat.diary.unshift({ date: new Date().toISOString().substring(0,10), text: text.trim() });
+        saveCloudGardenData(data);
+        renderGarden();
+    }
+
+    async function triggerCloudAlbumUpload(id, keepModalOpen = false) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+        input.onchange = async (e) => {
+            const data = getCloudGardenData();
+            const cat = data.profiles.find(c => c.id === id);
+            if(!cat) return;
+            if(!cat.album) cat.album = [];
+            const files = Array.from(e.target.files || []);
+            for(const file of files) {
+                if(cat.album.length >= 30) {
+                    alert('앨범은 아이별 최대 30장까지 저장할 수 있어요.');
+                    break;
+                }
+                const compressed = await compressImageFile(file, 1600, 0.88);
+                cat.album.push(compressed);
+                if(!cat.photo) cat.photo = compressed;
+            }
+            saveCloudGardenData(data);
+            if(keepModalOpen) renderCloudAlbumGrid(cat);
+            renderGarden();
+        };
+        input.click();
+    }
+
+
+    let activeCloudDiaryCatId = null;
+    let activeCloudAlbumCatId = null;
+
+    function openCloudDiary(id) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === id);
+        if(!cat) return;
+        activeCloudDiaryCatId = id;
+        if(!cat.diary) cat.diary = [];
+        const modal = document.getElementById('cloud-diary-modal');
+        const title = document.getElementById('cloud-diary-title');
+        if(title) title.innerText = `${cat.name || '아이'} 일기`;
+        document.getElementById('cloud-diary-date').value = new Date().toISOString().substring(0,10);
+        document.getElementById('cloud-diary-weather').value = '';
+        document.getElementById('cloud-diary-weather-memo').value = '';
+        document.getElementById('cloud-diary-text').value = '';
+        renderCloudDiaryList(cat);
+        if(modal) modal.classList.add('active');
+    }
+
+    function closeCloudDiary() {
+        const modal = document.getElementById('cloud-diary-modal');
+        if(modal) modal.classList.remove('active');
+        activeCloudDiaryCatId = null;
+    }
+
+    function saveCloudDiary() {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === activeCloudDiaryCatId);
+        if(!cat) return;
+        const text = document.getElementById('cloud-diary-text').value.trim();
+        const weather = document.getElementById('cloud-diary-weather').value;
+        const weatherMemo = document.getElementById('cloud-diary-weather-memo').value.trim();
+        const date = document.getElementById('cloud-diary-date').value || new Date().toISOString().substring(0,10);
+        if(!text && !weather && !weatherMemo) return alert('저장할 일기 내용을 입력해 주세요.');
+        if(!cat.diary) cat.diary = [];
+        cat.diary.unshift({ id: Date.now(), date, weather, weatherMemo, text });
+        saveCloudGardenData(data);
+        document.getElementById('cloud-diary-text').value = '';
+        document.getElementById('cloud-diary-weather-memo').value = '';
+        renderCloudDiaryList(cat);
+        renderGarden();
+    }
+
+    function renderCloudDiaryList(cat) {
+        const target = document.getElementById('cloud-diary-list');
+        if(!target) return;
+        if(!cat.diary || cat.diary.length === 0) {
+            target.innerHTML = '<div class="cloud-help-box">아직 저장된 일기가 없어요.</div>';
+            return;
+        }
+        target.innerHTML = cat.diary.map(d => {
+            const weatherText = [d.weather, d.weatherMemo].filter(Boolean).join(' · ');
+            return `
+                <div class="cloud-diary-card">
+                    <div class="cloud-diary-date">${escapeHtml(d.date || '')}</div>
+                    ${weatherText ? `<div class="cloud-weather-chip">날씨: ${escapeHtml(weatherText)}</div>` : ''}
+                    <div>${escapeHtml(d.text || '').replace(/\n/g, '<br>')}</div>
+                    <button type="button" class="cloud-delete-btn" onclick="deleteCloudDiary(${cat.id}, ${d.id || 0})">일기 삭제</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function deleteCloudDiary(catId, diaryId) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === catId);
+        if(!cat || !cat.diary) return;
+        if(!confirm('이 일기를 삭제할까요?')) return;
+        cat.diary = cat.diary.filter(d => (d.id || 0) !== diaryId);
+        saveCloudGardenData(data);
+        renderCloudDiaryList(cat);
+        renderGarden();
+    }
+
+    function openCloudAlbum(id) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === id);
+        if(!cat) return;
+        activeCloudAlbumCatId = id;
+        if(!cat.album) cat.album = [];
+        const modal = document.getElementById('cloud-album-modal');
+        const title = document.getElementById('cloud-album-title');
+        if(title) title.innerText = `${cat.name || '아이'} 앨범`;
+        renderCloudAlbumGrid(cat);
+        if(modal) modal.classList.add('active');
+    }
+
+    function closeCloudAlbum() {
+        const modal = document.getElementById('cloud-album-modal');
+        if(modal) modal.classList.remove('active');
+        activeCloudAlbumCatId = null;
+    }
+
+    function renderCloudAlbumGrid(cat) {
+        const target = document.getElementById('cloud-album-grid');
+        if(!target) return;
+        if(!cat.album || cat.album.length === 0) {
+            target.innerHTML = '<div class="cloud-help-box" style="grid-column:1/-1;">아직 앨범 사진이 없어요.</div>';
+            return;
+        }
+        target.innerHTML = cat.album.map((src, idx) => `
+            <div class="cloud-album-item">
+                <img src="${src}" alt="앨범 사진 ${idx + 1}">
+                <button type="button" class="cloud-album-del" onclick="deleteCloudAlbumPhoto(${cat.id}, ${idx})">삭제</button>
+            </div>
+        `).join('');
+    }
+
+    function triggerCloudAlbumUploadForOpenCat() {
+        if(!activeCloudAlbumCatId) return;
+        triggerCloudAlbumUpload(activeCloudAlbumCatId, true);
+    }
+
+    function deleteCloudAlbumPhoto(catId, index) {
+        const data = getCloudGardenData();
+        const cat = data.profiles.find(c => c.id === catId);
+        if(!cat || !cat.album) return;
+        if(!confirm('이 사진을 삭제할까요?')) return;
+        const removed = cat.album.splice(index, 1)[0];
+        if(cat.photo === removed) cat.photo = cat.album[0] || '';
+        saveCloudGardenData(data);
+        renderCloudAlbumGrid(cat);
+        renderGarden();
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+
+    function flushAllDataBeforeClose() {
+        try {
+            if(typeof streetCats !== 'undefined') {
+                safeSetItem(STORAGE_KEYS.streetCats, JSON.stringify(streetCats), { silent: true });
+            }
+            const memoEl = document.getElementById('main-memo');
+            if(memoEl) {
+                safeSetItem(STORAGE_KEYS.mainMemo, memoEl.value, { silent: true });
+            }
+            if(typeof getCloudGardenData === 'function') {
+                safeSetItem(STORAGE_KEYS.cloudGarden, JSON.stringify(getCloudGardenData()), { silent: true });
+            }
+            if(attendanceExtraCache && typeof attendanceExtraCache === 'object') {
+                safeSetItem('attendance_extra_data', JSON.stringify(attendanceExtraCache), { silent: true });
+            } else {
+                const attendanceExtra = safeGetItem('attendance_extra_data');
+                if(attendanceExtra !== null && attendanceExtra !== undefined) {
+                    safeSetItem('attendance_extra_data', attendanceExtra, { silent: true });
+                }
+            }
+        } catch(e) {
+            console.warn('종료 전 저장 실패:', e);
+        }
+    }
+
+    window.addEventListener('beforeunload', flushAllDataBeforeClose);
+    window.addEventListener('pagehide', flushAllDataBeforeClose);
+    document.addEventListener('visibilitychange', () => {
+        if(document.visibilityState === 'hidden') flushAllDataBeforeClose();
+    });
+
+</script>
+</body>
+</html>
